@@ -1,6 +1,6 @@
 let modInfo = {
-	name: "The ??? Tree",
-	author: "nobody",
+	name: "The Fire Tree",
+	author: "Chunks3596",
 	pointsName: "points",
 	modFiles: ["layers.js", "tree.js"],
 

@@ -24,11 +24,33 @@ addLayer("p", {
     hotkeys: [
         {key: "p", description: "P: Reset for prestige points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
-        upgrades: {
+    upgrades: {
         11: {
-    title: "Tuff ahh first upgrade",
-    description: "Double your point gain.",
-    cost: new Decimal(1),
+            title: "Tuff ahh first upgrade",
+            description: "Double your point gain.",
+            cost: new Decimal(1),
+        },
+        12: {
+            title: "Tuff ahh second upgrade",
+            description: "Prestige Points boost Points",
+            cost: new Decimal(2),
+            effect() {
+                return player[this.layer].points.add(1).pow(0.5)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        13: {
+            title: "Tuff ahh third upgrade",
+            description: "Points boost Prestige Points",
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+            cost: new Decimal(5),
+            effect() {
+                return player.points.add(1).pow(0.15)
+            },
         },
     },
     layerShown(){return true}

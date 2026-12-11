@@ -62,6 +62,11 @@ addLayer("p", {
             description: "Increase points gain by the power of 1.1",
             cost: new Decimal(15),
         },
+        16: {
+            title: "More Points",
+            description: "Increase base point gain by +1.",
+            cost: new Decimal(30),
+        },
     },
     layerShown(){return true}
 })
@@ -84,6 +89,8 @@ addLayer("t", {
     exponent: 0.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        if (hasUpgrade("t", 22)) mult = mult.times(2)
+        if (hasUpgrade("t", 25)) mult = mult.times(upgradeEffect("t", 25))
         return mult
     },  
     gainExp() { // Calculate the exponent on main currency from bonuses
@@ -99,10 +106,48 @@ addLayer("t", {
     upgrades: {
         21: {
             title: "Faster",
-            description: "Double point gain for every Tuff reset.",
+            description: "Starts at 1x and doubles point gain for every Tuff reset, up to 512x.",
             cost: new Decimal(1),
             effect() {
-                return Decimal.pow(2, Math.max(player.tuffResets, 1))
+                return Decimal.pow(2, Math.min(player.tuffResets, 9))
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        22: {
+            title: "Tuffier",
+            description: "Double the amount of Tuff points gained.",
+            cost: new Decimal(2),
+        },
+        23: {
+            title: "Tuff Power",
+            description: "Double point gain.",
+            cost: new Decimal(3),
+            effect() {
+                return new Decimal(2)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        24: {
+            title: "Tuff Knowledge",
+            description: "Tuff points boost point gain.",
+            cost: new Decimal(5),
+            effect() {
+                return player.t.points.add(1).pow(0.25)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        25: {
+            title: "Tuff Momentum",
+            description: "Tuff points boost Tuff point gain.",
+            cost: new Decimal(10),
+            effect() {
+                return player.t.points.add(1).pow(0.5)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"

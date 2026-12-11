@@ -12,14 +12,14 @@ let modInfo = {
 
 // Set your version in num and name
 let VERSION = {
-	num: "0.0",
-	name: "Literally nothing",
+	num: "0.1",
+	name: "Prestige and Tuff upgrades",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
-	<h3>v0.0</h3><br>
-		- Added things.<br>
-		- Added stuff.
+	<h3>v0.1</h3><br>
+		- Added new Prestige upgrades.<br>
+		- Added the Tuff layer and new Tuff upgrades.
 `
 		
 let winText = `Congratulations! You have reached the end and beaten this game, but for now...`
@@ -43,12 +43,15 @@ function getPointGen() {
 		return new Decimal(0)
 
 	let gain = new Decimal(1)
+	if (hasUpgrade('p', 16)) gain = gain.add(1)
 	if (hasUpgrade('p', 11)) gain = gain.times(2)
 	if (hasUpgrade('p', 12)) gain = gain.times(upgradeEffect('p', 12))
 	gain = gain.times(gainMult())
 	if (hasUpgrade('p', 14)) gain = gain.times(2)
 	if (hasUpgrade('p', 15)) gain = gain.pow(1.1)
 	if (hasUpgrade('t', 21)) gain = gain.times(upgradeEffect('t', 21))
+	if (hasUpgrade('t', 23)) gain = gain.times(upgradeEffect('t', 23))
+	if (hasUpgrade('t', 24)) gain = gain.times(upgradeEffect('t', 24))
 	return gain
 }
 

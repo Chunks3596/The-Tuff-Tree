@@ -48,7 +48,7 @@ function getPointGen() {
 	gain = gain.times(gainMult())
 	if (hasUpgrade('p', 14)) gain = gain.times(2)
 	if (hasUpgrade('p', 15)) gain = gain.pow(1.1)
-	if (hasUpgrade('t', 21)) gain = gain.times(player.p.times.add(1))
+	if (hasUpgrade('t', 21)) gain = gain.times(upgradeEffect('t', 21))
 	return gain
 }
 
@@ -60,6 +60,7 @@ function gainMult() {
 
 // You can add non-layer related variables that should to into "player" and be saved here, along with default values
 function addedPlayerData() { return {
+	tuffResets: 0,
 }}
 
 // Display extra things at the top of the page

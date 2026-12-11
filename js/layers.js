@@ -1,6 +1,6 @@
 addLayer("p", {
     name: "prestige", // This is optional, only used in a few places, If absent it just uses the layer id.
-    symbol: "p", // This appears on the layer's node. Default is the id with the first letter capitalized
+    symbol: "P", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
     startData() { return {
         unlocked: true,
@@ -89,6 +89,9 @@ addLayer("t", {
     gainExp() { // Calculate the exponent on main currency from bonuses
         return new Decimal(1)
     },
+    onPrestige() {
+        player.tuffResets++
+    },
     row: 1, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
         {key: "t", description: "T: Reset for tuff points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
@@ -96,8 +99,14 @@ addLayer("t", {
     upgrades: {
         21: {
             title: "Faster",
-            description: "Increase point gain based off tuff resets",
+            description: "Double point gain for every Tuff reset.",
             cost: new Decimal(1),
+            effect() {
+                return Decimal.pow(2, Math.max(player.tuffResets, 1))
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
         },
     },
     layerShown(){return true}

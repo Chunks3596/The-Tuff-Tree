@@ -17,6 +17,26 @@ function loadVue() {
 			`
 		})
 
+	Vue.component('automation-controls', {
+		template: `
+		<div class="upgTable automationControls">
+			<h2>Automation toggles</h2>
+			<div class="automationOption" :class="{locked: !hasUpgrade('t', 26)}">
+				<label><input type="checkbox" v-model="player.automationToggles.prestigeUpgrades" :disabled="!hasUpgrade('t', 26)" @change="save()">
+					Auto-buy Prestige upgrades<span v-if="!hasUpgrade('t', 26)"> (locked)</span></label>
+			</div>
+			<div class="automationOption" :class="{locked: !hasUpgrade('a', 38)}">
+				<label><input type="checkbox" v-model="player.automationToggles.tuffUpgrades" :disabled="!hasUpgrade('a', 38)" @change="save()">
+					Auto-buy Tuff upgrades<span v-if="!hasUpgrade('a', 38)"> (locked)</span></label>
+			</div>
+			<div class="automationOption" :class="{locked: !hasUpgrade('t', 29)}">
+				<label><input type="checkbox" v-model="player.automationToggles.prestigeResets" :disabled="!hasUpgrade('t', 29)" @change="save()">
+					Auto Prestige resets<span v-if="!hasUpgrade('t', 29)"> (locked)</span></label>
+			</div>
+		</div>
+		`
+	})
+
 	// Blank space, data = optional height in px or pair with width and height in px
 	Vue.component('blank', {
 		props: ['layer', 'data'],
@@ -581,6 +601,133 @@ function loadVue() {
 			</select>
 		`
 	})
+
+	Vue.component('admin-panel', {
+		data() {
+			return {
+				password: "",
+				unlocked: false,
+				resource: "points",
+				amount: "",
+				message: "",
+			}
+		},
+		template: `
+			<div style="margin-top: 24px; padding: 12px; border: 1px solid #888">
+				<h3>Admin Panel</h3>
+				<div v-if="!unlocked">
+					<input type="password" v-model="password" placeholder="Admin password" autocomplete="off" @keyup.enter="unlock">
+					<button class="opt" v-on:click="unlock">Unlock</button>
+				</div>
+				<div v-else>
+					<p>This client-side password is only a casual access gate, not secure authentication.</p>
+					<div>
+						<select v-model="resource">
+							<option value="points">Main points</option>
+							<option value="p">Prestige points</option>
+							<option value="t">Tuff points</option>
+							<option value="a">Aura points</option>
+						</select>
+						<input type="text" v-model="amount" placeholder="Amount (e.g. 1e100)">
+						<button class="opt" v-on:click="changeResource('set')">Set amount</button>
+						<button class="opt" v-on:click="changeResource('add')">Add amount</button>
+						<button class="opt" v-on:click="clearSelectedResource">Reset selected</button>
+						<button class="opt" v-on:click="clearAllResources">Reset all resources</button>
+					</div>
+					<div style="margin-top: 12px">
+						<button class="opt" v-on:click="unlockUpgrades">Unlock all Prestige, Tuff, and Aura upgrades</button>
+						<button class="opt" v-on:click="lock">Lock panel</button>
+					</div>
+				</div>
+				<p v-if="message" role="status">{{message}}</p>
+			</div>
+		`,
+		methods: {
+			async unlock() {
+				if (!this.password) {
+					this.message = "Enter the admin password."
+					return
+				}
+				if (!window.crypto || !window.crypto.subtle || typeof TextEncoder === "undefined") {
+					this.message = "Password verification is unavailable in this browser."
+					return
+				}
+				try {
+					let input = new TextEncoder().encode("the-tuff-tree-admin-panel-v1:" + this.password)
+					let digest = await window.crypto.subtle.digest("SHA-256", input)
+					let hash = Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, "0")).join("")
+					this.password = ""
+					if (hash === "cbb8be3a6111c59b7109379e88d71ae004e78109cafde76d26212500ca0cdc2a") {
+						this.unlocked = true
+						this.message = "Admin panel unlocked."
+					} else {
+						this.message = "Incorrect password."
+					}
+				} catch (error) {
+					this.message = "Password verification failed: " + error.message
+				}
+			},
+			resourceOwner() {
+				return this.resource === "points" ? player : player[this.resource]
+			},
+			parseAmount() {
+				if (!this.amount.trim()) {
+					this.message = "Enter a resource amount."
+					return null
+				}
+				let value = new Decimal(this.amount.trim())
+				if (value.isNan() || !value.isFinite() || value.lt(0)) {
+					this.message = "Enter a finite, non-negative amount."
+					return null
+				}
+				return value
+			},
+			changeResource(action) {
+				let value = this.parseAmount()
+				if (value === null) return
+				let target = this.resourceOwner()
+				target.points = action === "set" ? value : target.points.add(value)
+				this.finishChange("Resource updated.")
+			},
+			clearSelectedResource() {
+				this.resourceOwner().points = new Decimal(0)
+				this.finishChange("Selected resource reset.")
+			},
+			clearAllResources() {
+				player.points = new Decimal(0)
+				for (let layer of ["p", "t", "a"])
+					player[layer].points = new Decimal(0)
+				this.finishChange("All resource amounts reset.")
+			},
+			unlockUpgrades() {
+				let count = 0
+				for (let layer of ["p", "t", "a"]) {
+					for (let id in layers[layer].upgrades) {
+						if (!/^\d+$/.test(id)) continue
+						let upgradeId = Number(id)
+						if (player[layer].upgrades.some(ownedId => Number(ownedId) === upgradeId)) continue
+						player[layer].upgrades.push(upgradeId)
+						let upgrade = layers[layer].upgrades[id]
+						if (upgrade.onPurchase !== undefined) run(upgrade.onPurchase, upgrade)
+						count++
+					}
+				}
+				this.finishChange("Unlocked " + count + " upgrades.")
+			},
+			finishChange(message) {
+				updateTemp()
+				needCanvasUpdate = true
+				save()
+				this.message = message
+			},
+			lock() {
+				this.unlocked = false
+				this.password = ""
+				this.message = "Admin panel locked."
+			},
+		},
+	})
+
 	// These are for buyables, data is the id of the corresponding buyable
 	Vue.component('sell-one', {
 		props: ['layer', 'data'],
@@ -624,6 +771,7 @@ function loadVue() {
 			focused,
 			getThemeName,
 			layerunlocked,
+			save,
 			doReset,
 			buyUpg,
 			buyUpgrade,

@@ -12,11 +12,22 @@ let modInfo = {
 
 // Set your version in num and name
 let VERSION = {
-	num: "0.1",
-	name: "Prestige and Tuff upgrades",
+	num: "0.3",
+	name: "Fire and achievements",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
+	<h3>v0.3</h3><br>
+		- Added the Fire layer, unlocked at 1e16 Tuff points.<br>
+		- Added an Achievements tab with progression achievements, including visible locked achievements.<br>
+		- Added an Automations tab with toggles for automatic upgrades and Prestige resets.<br>
+		- Added colored connections between the Prestige, Tuff, Aura, and Fire layers.<br>
+	<h3>v0.2</h3><br>
+		- Added the Aura layer and expanded Tuff and Aura upgrades.<br>
+		- Added three Prestige upgrades.<br>
+		- Added Milestones subtabs for Tuff and Aura.<br>
+		- Added a password-gated admin panel in Settings for resource editing, resets, and upgrade unlocking.<br>
+		- Increased the Tuff reset requirement from 10,000 to 100,000 points.<br>
 	<h3>v0.1</h3><br>
 		- Added new Prestige upgrades.<br>
 		- Added the Tuff layer and new Tuff upgrades.
@@ -44,14 +55,21 @@ function getPointGen() {
 
 	let gain = new Decimal(1)
 	if (hasUpgrade('p', 16)) gain = gain.add(1)
+	if (hasUpgrade('a', 34)) gain = gain.add(1)
 	if (hasUpgrade('p', 11)) gain = gain.times(2)
 	if (hasUpgrade('p', 12)) gain = gain.times(upgradeEffect('p', 12))
 	gain = gain.times(gainMult())
 	if (hasUpgrade('p', 14)) gain = gain.times(2)
+	if (hasUpgrade('p', 17)) gain = gain.times(2)
 	if (hasUpgrade('p', 15)) gain = gain.pow(1.1)
+	if (hasUpgrade('p', 19)) gain = gain.pow(1.05)
 	if (hasUpgrade('t', 21)) gain = gain.times(upgradeEffect('t', 21))
 	if (hasUpgrade('t', 23)) gain = gain.times(upgradeEffect('t', 23))
 	if (hasUpgrade('t', 24)) gain = gain.times(upgradeEffect('t', 24))
+	if (hasUpgrade('a', 31)) gain = gain.times(2)
+	if (hasUpgrade('a', 32)) gain = gain.times(2)
+	if (hasUpgrade('a', 33)) gain = gain.times(upgradeEffect('a', 33))
+	if (hasUpgrade('a', 35)) gain = gain.times(upgradeEffect('a', 35))
 	return gain
 }
 
@@ -64,6 +82,11 @@ function gainMult() {
 // You can add non-layer related variables that should to into "player" and be saved here, along with default values
 function addedPlayerData() { return {
 	tuffResets: 0,
+	automationToggles: {
+		prestigeUpgrades: true,
+		tuffUpgrades: true,
+		prestigeResets: true,
+	},
 }}
 
 // Display extra things at the top of the page

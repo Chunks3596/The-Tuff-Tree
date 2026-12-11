@@ -150,6 +150,7 @@ var systemComponents = {
 
     'options-tab': {
         template: `
+        <div>
         <table>
             <tr>
                 <td><button class="opt" onclick="save()">Save</button></td>
@@ -174,7 +175,9 @@ var systemComponents = {
 			<tr>
                 <td><button class="opt" onclick="toggleOpt('hideMilestonePopups')">Show Milestone Popups: {{ formatOption(!options.hideMilestonePopups) }}</button></td>
             </tr>
-        </table>`
+        </table>
+        <admin-panel></admin-panel>
+        </div>`
     },
 
     'back-button': {

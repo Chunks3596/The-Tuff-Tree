@@ -31,7 +31,7 @@ addLayer("p", {
             cost: new Decimal(1),
         },
         12: {
-            title: "Tuff ahh second upgrade",
+            title: "Points boost.",
             description: "Prestige Points boost Points",
             cost: new Decimal(2),
             effect() {
@@ -42,7 +42,7 @@ addLayer("p", {
             },
         },
         13: {
-            title: "Tuff ahh third upgrade",
+            title: "Prestige points boost.",
             description: "Points boost Prestige Points",
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -51,6 +51,53 @@ addLayer("p", {
             effect() {
                 return player.points.add(1).pow(0.15)
             },
+        },
+        14: {
+            title: "Double point gain.",
+            description: "Double your point gain.",
+            cost: new Decimal(7),
+        },
+        15: {
+            title: "Exponents",
+            description: "Increase points gain by the power of 1.1",
+            cost: new Decimal(15),
+        },
+    },
+    layerShown(){return true}
+})
+
+
+addLayer("t", {
+    name: "tuff", // This is optional, only used in a few places, If absent it just uses the layer id.
+    symbol: "T", // This appears on the layer's node. Default is the id with the first letter capitalized
+    position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    startData() { return {
+        unlocked: true,
+		points: new Decimal(0),
+    }},
+    color: "#f8a407",
+    requires: new Decimal(10000), // Can be a function that takes requirement increases into account
+    resource: "tuff points", // Name of prestige currency
+    baseResource: "Points", // Name of resource prestige is based on
+    baseAmount() {return player.points}, // Get the current amount of baseResource
+    type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
+    exponent: 0.5, // Prestige currency exponent
+    gainMult() { // Calculate the multiplier for main currency from bonuses
+        mult = new Decimal(1)
+        return mult
+    },  
+    gainExp() { // Calculate the exponent on main currency from bonuses
+        return new Decimal(1)
+    },
+    row: 1, // Row the layer is in on the tree (0 is the first row)
+    hotkeys: [
+        {key: "t", description: "T: Reset for tuff points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+    ],
+    upgrades: {
+        21: {
+            title: "Faster",
+            description: "Increase point gain based off tuff resets",
+            cost: new Decimal(1),
         },
     },
     layerShown(){return true}

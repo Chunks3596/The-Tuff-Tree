@@ -1,5 +1,5 @@
 let modInfo = {
-	name: "The Fire Tree",
+	name: "The Tuff Tree",
 	author: "Chunks3596",
 	pointsName: "points",
 	modFiles: ["layers.js", "tree.js"],
@@ -19,8 +19,9 @@ let VERSION = {
 let changelog = `<h1>Changelog:</h1><br>
 	<h3>v0.0</h3><br>
 		- Added things.<br>
-		- Added stuff.`
-
+		- Added stuff.
+`
+		
 let winText = `Congratulations! You have reached the end and beaten this game, but for now...`
 
 // If you add new functions anywhere inside of a layer, and those functions have an effect when called, add them here.

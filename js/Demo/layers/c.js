@@ -209,7 +209,6 @@ addLayer("c", {
         layerShown() {return true}, // Condition for when layer appears on the tree
         automate() {
         }, // Do any automation inherent to this layer if appropriate
-        resetsNothing() {return false},
         onPrestige(gain) {
             return
         }, // Useful for if you gain secondary resources or have other interesting things happen to this layer when you reset it. You gain the currency after this function ends.

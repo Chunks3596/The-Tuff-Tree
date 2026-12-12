@@ -25,17 +25,53 @@ function loadVue() {
 				<label><input type="checkbox" v-model="player.automationToggles.prestigeUpgrades" :disabled="!hasUpgrade('t', 26)" @change="save()">
 					Auto-buy Prestige upgrades<span v-if="!hasUpgrade('t', 26)"> (locked)</span></label>
 			</div>
-			<div class="automationOption" :class="{locked: !hasUpgrade('a', 38)}">
-				<label><input type="checkbox" v-model="player.automationToggles.tuffUpgrades" :disabled="!hasUpgrade('a', 38)" @change="save()">
-					Auto-buy Tuff upgrades<span v-if="!hasUpgrade('a', 38)"> (locked)</span></label>
+			<div class="automationOption" :class="{locked: !hasUpgrade('en', 39)}">
+				<label><input type="checkbox" v-model="player.automationToggles.tuffUpgrades" :disabled="!hasUpgrade('en', 39)" @change="save()">
+					Auto-buy Tuff upgrades<span v-if="!hasUpgrade('en', 39)"> (locked)</span></label>
+			</div>
+			<div class="automationOption" :class="{locked: !hasUpgrade('en', 40)}">
+				<label><input type="checkbox" v-model="player.automationToggles.auraUpgrades" :disabled="!hasUpgrade('en', 40)" @change="save()">
+					Auto-buy Aura upgrades<span v-if="!hasUpgrade('en', 40)"> (locked)</span></label>
+			</div>
+			<div class="automationOption" :class="{locked: !hasUpgrade('tg', 14)}">
+				<label><input type="checkbox" v-model="player.automationToggles.waterUpgrades" :disabled="!hasUpgrade('tg', 14)" @change="save()">
+					Auto-buy Water upgrades<span v-if="!hasUpgrade('tg', 14)"> (locked)</span></label>
+			</div>
+			<div class="automationOption" :class="{locked: !hasUpgrade('ks', 14)}">
+				<label><input type="checkbox" v-model="player.automationToggles.brickBuildings" :disabled="!hasUpgrade('ks', 14)" @change="save()">
+					Auto-buy Brick buildings<span v-if="!hasUpgrade('ks', 14)"> (locked)</span></label>
 			</div>
 			<div class="automationOption" :class="{locked: !hasUpgrade('t', 29)}">
 				<label><input type="checkbox" v-model="player.automationToggles.prestigeResets" :disabled="!hasUpgrade('t', 29)" @change="save()">
 					Auto Prestige resets<span v-if="!hasUpgrade('t', 29)"> (locked)</span></label>
 			</div>
-			<div class="automationOption" :class="{locked: !hasUpgrade('f', 15)}">
-				<label><input type="checkbox" v-model="player.automationToggles.fireBuyables" :disabled="!hasUpgrade('f', 15)" @change="save()">
-					Auto-buy Fire buyables<span v-if="!hasUpgrade('f', 15)"> (locked)</span></label>
+			<div class="automationOption" :class="{locked: !hasUpgrade('ci', 14)}">
+				<label><input type="checkbox" v-model="player.automationToggles.fireClick" :disabled="!hasUpgrade('ci', 14)" @change="save()">
+					Auto-gather Fire<span v-if="!hasUpgrade('ci', 14)"> (locked)</span></label>
+			</div>
+			<div class="automationOption" :class="{locked: !hasUpgrade('ci', 15)}">
+				<label><input type="checkbox" v-model="player.automationToggles.fireBuyables" :disabled="!hasUpgrade('ci', 15)" @change="save()">
+					Auto-buy Fire buyables<span v-if="!hasUpgrade('ci', 15)"> (locked)</span></label>
+			</div>
+			<div class="automationOption" :class="{locked: !hasUpgrade('ci', 16)}">
+				<label><input type="checkbox" v-model="player.automationToggles.fireUpgrades" :disabled="!hasUpgrade('ci', 16)" @change="save()">
+					Auto-buy Fire upgrades<span v-if="!hasUpgrade('ci', 16)"> (locked)</span></label>
+			</div>
+			<div class="automationOption" :class="{locked: !hasUpgrade('ge', 15)}">
+				<label><input type="checkbox" v-model="player.automationToggles.magmaUpgrades" :disabled="!hasUpgrade('ge', 15)" @change="save()">
+					Auto-buy Magma upgrades<span v-if="!hasUpgrade('ge', 15)"> (locked)</span></label>
+			</div>
+			<div class="automationOption" :class="{locked: !hasUpgrade('sp', 14)}">
+				<label><input type="checkbox" v-model="player.automationToggles.energyUpgrades" :disabled="!hasUpgrade('sp', 14)" @change="save()">
+					Auto-buy Energy upgrades<span v-if="!hasUpgrade('sp', 14)"> (locked)</span></label>
+			</div>
+			<div class="automationOption" :class="{locked: !hasUpgrade('ob', 16)}">
+				<label><input type="checkbox" v-model="player.automationToggles.obsidianBranchUpgrades" :disabled="!hasUpgrade('ob', 16)" @change="save()">
+					Auto-buy Obsidian branch upgrades<span v-if="!hasUpgrade('ob', 16)"> (locked)</span></label>
+			</div>
+			<div class="automationOption" :class="{locked: !hasUpgrade('ob', 17)}">
+				<label><input type="checkbox" v-model="player.automationToggles.geodeUpgrades" :disabled="!hasUpgrade('ob', 17)" @change="save()">
+					Auto-buy Geode upgrades<span v-if="!hasUpgrade('ob', 17)"> (locked)</span></label>
 			</div>
 		</div>
 		`
@@ -186,6 +222,20 @@ function loadVue() {
 				<div v-for="col in tmp[layer].upgrades.cols"><div v-if="tmp[layer].upgrades[row*10+col]!== undefined && tmp[layer].upgrades[row*10+col].unlocked" class="upgAlign">
 					<upgrade :layer = "layer" :data = "row*10+col" v-bind:style="tmp[layer].componentStyles.upgrade"></upgrade>
 				</div></div>
+			</div>
+			<br>
+		</div>
+		`
+	})
+
+	Vue.component('ordered-upgrades', {
+		props: ['layer', 'data'],
+		template: `
+		<div v-if="tmp[layer].upgrades" class="upgTable">
+			<div class="upgRow">
+				<div v-for="id in data" v-if="tmp[layer].upgrades[id] !== undefined && tmp[layer].upgrades[id].unlocked" class="upgAlign">
+					<upgrade :layer="layer" :data="id" v-bind:style="tmp[layer].componentStyles.upgrade"></upgrade>
+				</div>
 			</div>
 			<br>
 		</div>
@@ -631,9 +681,22 @@ function loadVue() {
 							<option value="p">Prestige points</option>
 							<option value="t">Tuff points</option>
 							<option value="a">Aura points</option>
+							<option value="w">Water points</option>
+							<option value="b">Bricks</option>
 							<option value="f">Fire points</option>
 							<option value="e">Magma points</option>
 							<option value="en">Energy points</option>
+							<option value="sh">Shards</option>
+							<option value="co">Coal</option>
+							<option value="pr">Prisms</option>
+							<option value="tg">Glass</option>
+							<option value="ks">Kilnstone</option>
+							<option value="ci">Cinders</option>
+							<option value="ge">Geodes</option>
+							<option value="sp">Sparks</option>
+							<option value="ba">Basalt</option>
+							<option value="qu">Quartz</option>
+							<option value="ob">Obsidian</option>
 						</select>
 						<input type="text" v-model="amount" placeholder="Amount (e.g. 1e100)">
 						<button class="opt" v-on:click="changeResource('set')">Set amount</button>
@@ -643,8 +706,11 @@ function loadVue() {
 					</div>
 					<div style="margin-top: 12px">
 						<button class="opt" v-on:click="unlockFireNode">Unlock Fire node</button>
+						<button class="opt" v-on:click="unlockWaterNode">Unlock Water node</button>
+						<button class="opt" v-on:click="unlockBricksNode">Unlock Bricks node</button>
 						<button class="opt" v-on:click="unlockMagmaNode">Unlock Magma node</button>
 						<button class="opt" v-on:click="unlockEnergyNode">Unlock Energy node</button>
+						<button class="opt" v-on:click="unlockObsidianNodes">Unlock Obsidian nodes</button>
 						<button class="opt" v-on:click="unlockUpgrades">Unlock all layer upgrades</button>
 						<button class="opt" v-on:click="lock">Lock panel</button>
 					</div>
@@ -705,7 +771,7 @@ function loadVue() {
 			},
 			clearAllResources() {
 				player.points = new Decimal(0)
-				for (let layer of ["p", "t", "a", "f", "e", "en"])
+				for (let layer of ["p", "t", "a", "w", "b", "f", "e", "en", "sh", "co", "pr", "tg", "ks", "ci", "ge", "sp", "ba", "qu", "ob"])
 					player[layer].points = new Decimal(0)
 				this.finishChange("All resource amounts reset.")
 			},
@@ -713,6 +779,14 @@ function loadVue() {
 				player.f.unlockedByTuff = true
 				player.f.unlocked = true
 				this.finishChange("Fire node unlocked.")
+			},
+			unlockWaterNode() {
+				player.w.unlocked = true
+				this.finishChange("Water node unlocked.")
+			},
+			unlockBricksNode() {
+				player.b.unlocked = true
+				this.finishChange("Bricks node unlocked.")
 			},
 			unlockMagmaNode() {
 				player.e.unlocked = true
@@ -722,9 +796,15 @@ function loadVue() {
 				player.en.unlocked = true
 				this.finishChange("Energy node unlocked.")
 			},
+			unlockObsidianNodes() {
+				for (let layer of ["sh", "co", "pr", "tg", "ks", "ci", "ge", "sp", "ba", "qu", "ob"])
+					player[layer].unlocked = true
+				this.finishChange("Obsidian branch nodes unlocked.")
+			},
 			unlockUpgrades() {
 				let count = 0
-				for (let layer of ["p", "t", "a", "f", "e", "en"]) {
+				for (let layer of ["p", "t", "a", "w", "b", "f", "e", "en", "sh", "co", "pr", "tg", "ks", "ci", "ge", "sp", "ba", "qu", "ob"]) {
+					if (!layers[layer].upgrades) continue
 					for (let id in layers[layer].upgrades) {
 						if (!/^\d+$/.test(id)) continue
 						let upgradeId = Number(id)

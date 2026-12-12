@@ -146,17 +146,15 @@ You can make almost any value dynamic by using a function in its place, includin
 
 ## Other features
 
-- doReset(resettingLayer): **optional**. Is triggered when a layer on a row greater than or equal to this one does a reset. The default behavior is to reset everything on the row, but only if it was triggered by a layer in a higher row. `doReset` is always called for side layers, but for these the default behavior is to reset nothing.
+- doReset(resettingLayer): **optional**. Is triggered when a layer on a row greater than or equal to this one does a reset. By default, resets clear every layer on lower rows. In this game, owning a layer's reset-protection upgrade skips all lower-layer resets when resetting that layer. A custom `doReset` can preserve selected layer data by passing it to `layerDataReset`.
                 
-    If you want to keep things, determine what to keep based on `resettingLayer`, `milestones`, and such, then call `layerDataReset(layer, keep)`, where `layer` is this layer, and `keep` is an array of the names of things to keep. It can include things like "points", "best", "total" (for this layer's prestige currency), "upgrades",  any unique variables like "generatorPower", etc. If you want to only keep specific upgrades or something like that, save them in a separate variable, then call `layerDataReset`, and then set `player[this.layer].upgrades` to the saved upgrades.
+    If you want to keep things, determine what to keep based on `resettingLayer`, `milestones`, and such, then call `layerDataReset(layer, keep)`, where `layer` is this layer, and `keep` is an array of the names of things to keep. Milestones are always kept. The array can include things like "points", "best", "total" (for this layer's prestige currency), "upgrades", any unique variables like "generatorPower", etc. If you want to only keep specific upgrades or something like that, save them in a separate variable, then call `layerDataReset`, and then set `player[this.layer].upgrades` to the saved upgrades.
 
 - update(diff): **optional**. This function is called every game tick. Use it for any passive resource production or time-based things. `diff` is the time since the last tick. 
 
 - autoUpgrade: **optional**, a boolean value, if true, the game will attempt to buy this layer's upgrades every tick. Defaults to false.
 
 - automate(): **optional**. This function is called every game tick, after production. Use it to activate automation things that aren't otherwise supported. 
-
-- resetsNothing: **optional**. Returns true if this layer shouldn't trigger any resets when you prestige.
 
 - increaseUnlockOrder: **optional**. An array of layer ids. When this layer is unlocked for the first time, the `unlockOrder` value for any not-yet-unlocked layers in this list increases. This can be used to make them harder to unlock.
 

@@ -6,25 +6,42 @@ let modInfo = {
 
 	discordName: "",
 	discordLink: "",
-	initialStartPoints: new Decimal (10), // Used for hard resets and new players
+	initialStartPoints: new Decimal (5), // Used for hard resets and new players
 	offlineLimit: 1,  // In hours
 }
 
 // Set your version in num and name
 let VERSION = {
-	num: "0.5",
-	name: "Energy and Magma expansion",
+	num: "0.6",
+	name: "Massive Update",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
+	<h3>v0.6 - Massive Update</h3><br>
+		- Reworked early Prestige progression with a 16-upgrade path, a first upgrade that adds 2 points per second, a lower Prestige requirement, and cheaper early upgrades.<br>
+		- Expanded Energy with more production and gain upgrades, additional milestones, and better early progression; raised Magma requirements and added higher-cost Magma upgrades.<br>
+		- Slowed overall progression and rebalanced Water, Glass, Magma, Kiln, and Brick buildings.<br>
+		- Expanded the tree with new nodes and upgrades across existing layers, including Glass and Kilnstone, and added Geode-side branches plus many Coal and Prism upgrades.<br>
+		- Added Brick buildings with distinct boosts and expanded Water gain upgrades across a wider range of costs; rebalanced Water and River Trade, made Glass easier to obtain, and renamed Tide Glass to Glass.<br>
+		- Improved upgrade and building descriptions to show their effects, and ordered upgrades from cheapest to most expensive.<br>
+		- Refreshed visuals across the game and gave resource-themed nodes matching appearances, including Glass, a Kilnstone furnace, and a rocky Geode.<br>
+		- Higher-layer resets now reset all lower layers, while milestones persist through resets.<br>
+		- Added reset-protection upgrades to Tuff, Water, Cinder, and Obsidian that preserve all lower layers when resetting those nodes.<br>
+		- Added unique automation upgrades and moved lower-layer automation unlocks to higher layers, with save migration for previously purchased automation upgrades.<br>
 	<h3>v0.5</h3><br>
+		- Reworked the Prestige layer into a 16-upgrade generator and synergy progression with modest effects and scaling costs.<br>
+		- Reduced starting points to 5, raised Prestige/Tuff/Aura requirements, and lowered normal layer gain exponents.<br>
+		- Raised Fire and Energy unlock requirements to 1.00e17 and Magma's reset requirement to 1.00e19.<br>
 		- Expanded Tuff milestones through 100 resets and added Aura and Fire milestone rewards.<br>
 		- Added Fire buyable automation, controlled from the Automations tab.<br>
 		- Added the Dark Ember and Tuffless trials, with permanent point and Tuff gain rewards.<br>
 		- Added achievement rewards for major Tuff, Fire, trial, and Magma milestones.<br>
-		- Added the Magma layer, unlocked from Fire points, with milestones and upgrades.<br>
-		- Added Energy, unlocked by reaching 1.00e16 Tuff and Aura points, with passive generation and milestones.<br>
-		- Added 15 Energy upgrades for point, layer, and cross-resource bonuses.<br>
+		- Added the Magma layer, requiring 1.00e19 Fire points per reset, with milestones and an expanded upgrade tree.<br>
+		- Added Energy, unlocked by reaching 1.00e17 Tuff and Aura points, with passive generation and milestones.<br>
+		- Added 26 Energy upgrades and seven milestones, including new production and Tuff gain bonuses.<br>
+		- Added Water progression and converted Bricks upgrades into scalable, buildable structures.<br>
+		- Added Obsidian-themed branch layers throughout the tree, leading to the new Obsidian layer.<br>
+		- Expanded every progression node with new upgrades and added Basalt and Quartz alongside Geode.<br>
 		- Added Fire upgrades including Ember Infusion, Infernal Fuel, and Ashen Insight.<br>
 		- Refreshed game visuals, including animated Fire and molten Magma nodes.<br>
 		- Expanded admin controls for Fire, Magma, and Energy resources, unlocks, and upgrades.<br>
@@ -72,20 +89,33 @@ function getPointGen() {
 	let gain = new Decimal(1)
 	let auraTrial = inChallenge('f', 11)
 	let tuffTrial = inChallenge('f', 12)
+	if (hasUpgrade('p', 11)) gain = gain.add(2)
 	if (hasUpgrade('p', 16)) gain = gain.add(1)
+	if (hasUpgrade('p', 22)) gain = gain.add(0.25)
 	if (!auraTrial && hasUpgrade('a', 34)) gain = gain.add(1)
 	if (hasMilestone('t', 2)) gain = gain.add(1)
 	if (hasMilestone('t', 4)) gain = gain.add(1)
 	if (!auraTrial && hasMilestone('a', 2)) gain = gain.add(1)
 	if (hasMilestone('en', 1)) gain = gain.add(1)
 	if (hasUpgrade('en', 23)) gain = gain.add(1)
-	if (hasUpgrade('p', 11)) gain = gain.times(2)
-	if (hasUpgrade('p', 12)) gain = gain.times(upgradeEffect('p', 12))
+	gain = gain.add(buyableEffect('b', 12))
+	if (hasMilestone('w', 1)) gain = gain.add(1)
+	if (hasMilestone('b', 1)) gain = gain.add(1)
 	gain = gain.times(gainMult())
-	if (hasUpgrade('p', 14)) gain = gain.times(2)
-	if (hasUpgrade('p', 17)) gain = gain.times(2)
-	if (hasUpgrade('p', 15)) gain = gain.pow(1.1)
-	if (hasUpgrade('p', 19)) gain = gain.pow(1.05)
+	gain = gain.times(buyableEffect('b', 15))
+	for (let layer of ['sh', 'co', 'pr', 'tg', 'ks', 'ci', 'ge', 'sp', 'ba', 'qu']) {
+		if (hasUpgrade(layer, 11)) gain = gain.times(1.5)
+	}
+	if (hasUpgrade('ob', 12)) gain = gain.times(2)
+	if (hasUpgrade('ob', 14)) gain = gain.times(upgradeEffect('ob', 14))
+	if (hasUpgrade('w', 11)) gain = gain.times(2)
+	if (hasUpgrade('w', 12)) gain = gain.times(upgradeEffect('w', 12))
+	if (hasMilestone('w', 2)) gain = gain.times(2)
+	gain = gain.times(buyableEffect('b', 11))
+	if (hasMilestone('b', 2)) gain = gain.times(2)
+	if (hasUpgrade('p', 17)) gain = gain.times(upgradeEffect('p', 17))
+	if (hasUpgrade('p', 19)) gain = gain.pow(1.02)
+	if (hasUpgrade('p', 24)) gain = gain.pow(1.01)
 	if (!tuffTrial && hasUpgrade('t', 21)) gain = gain.times(upgradeEffect('t', 21))
 	if (!tuffTrial && hasUpgrade('t', 23)) gain = gain.times(upgradeEffect('t', 23))
 	if (!tuffTrial && hasUpgrade('t', 24)) gain = gain.times(upgradeEffect('t', 24))
@@ -100,6 +130,7 @@ function getPointGen() {
 	if (hasMilestone('f', 3)) gain = gain.times(2)
 	if (hasMilestone('e', 2)) gain = gain.times(2)
 	if (hasMilestone('en', 2)) gain = gain.times(2)
+	if (hasMilestone('en', 6)) gain = gain.times(2)
 	if (hasUpgrade('en', 12)) gain = gain.times(2)
 	if (hasUpgrade('en', 15)) gain = gain.times(upgradeEffect('en', 15))
 	if (hasUpgrade('en', 22)) gain = gain.times(upgradeEffect('en', 22))
@@ -114,7 +145,10 @@ function getPointGen() {
 
 function gainMult() {
 	let mult = new Decimal(1)
+	if (hasUpgrade('p', 12)) mult = mult.times(upgradeEffect('p', 12))
 	if (hasUpgrade('p', 13)) mult = mult.times(upgradeEffect('p', 13))
+	if (hasUpgrade('p', 21)) mult = mult.times(upgradeEffect('p', 21))
+	if (hasUpgrade('p', 25)) mult = mult.times(upgradeEffect('p', 25))
 	return mult
 }
 
@@ -126,6 +160,15 @@ function addedPlayerData() { return {
 		tuffUpgrades: true,
 		prestigeResets: true,
 		fireBuyables: true,
+		fireClick: true,
+		auraUpgrades: true,
+		waterUpgrades: true,
+		brickBuildings: true,
+		fireUpgrades: true,
+		magmaUpgrades: true,
+		energyUpgrades: true,
+		geodeUpgrades: true,
+		obsidianBranchUpgrades: true,
 	},
 }}
 

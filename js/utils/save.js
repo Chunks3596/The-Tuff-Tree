@@ -134,6 +134,29 @@ function getStartGrid(layer) {
 function fixSave() {
 	defaultData = getStartPlayer();
 	fixData(defaultData, player);
+	const automationUpgradeMoves = [
+		["a", 38, "en", 39],
+		["a", 40, "en", 40],
+		["w", 28, "tg", 14],
+		["b", 21, "ks", 14],
+		["f", 11, "ci", 14],
+		["f", 15, "ci", 15],
+		["f", 17, "ci", 16],
+		["e", 72, "ge", 15],
+		["en", 38, "sp", 14],
+		["ge", 14, "ob", 17],
+	];
+	const ownedAutomationMoves = automationUpgradeMoves.filter(([from, oldId]) =>
+		player[from].upgrades.some(id => Number(id) === oldId)
+	);
+	for (const [from, oldId] of ownedAutomationMoves) {
+		player[from].upgrades = player[from].upgrades.filter(id => Number(id) !== oldId);
+	}
+	for (const [, , to, newId] of ownedAutomationMoves) {
+		if (!player[to].upgrades.some(id => Number(id) === newId)) {
+			player[to].upgrades.push(newId.toString());
+		}
+	}
 
 	for (layer in layers) {
 		if (player[layer].best !== undefined)

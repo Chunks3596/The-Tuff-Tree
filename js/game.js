@@ -128,6 +128,9 @@ function canReset(layer)
 
 function rowReset(row, layer) {
 	for (lr in ROW_LAYERS[row]){
+		if (tmp[layer].row > tmp[lr].row
+			&& layers[layer].resetProtectionUpgrade !== undefined
+			&& hasUpgrade(layer, layers[layer].resetProtectionUpgrade)) continue
 		if(layers[lr].doReset) {
 			if (!isNaN(row)) Vue.set(player[lr], "activeChallenge", null) // Exit challenges on any row reset on an equal or higher row
 			run(layers[lr].doReset, layers[lr], layer)
@@ -139,6 +142,8 @@ function rowReset(row, layer) {
 
 function layerDataReset(layer, keep = []) {
 	let storedData = {unlocked: player[layer].unlocked, forceTooltip: player[layer].forceTooltip, noRespecConfirm: player[layer].noRespecConfirm, prevTab:player[layer].prevTab} // Always keep these
+	if (player[layer].milestones !== undefined)
+		storedData.milestones = player[layer].milestones
 
 	for (thing in keep) {
 		if (player[layer][keep[thing]] !== undefined)
@@ -208,7 +213,6 @@ function doReset(layer, force=false) {
 	
 	}
 
-	if (run(layers[layer].resetsNothing, layers[layer])) return
 	tmp[layer].baseAmount = decimalZero // quick fix
 
 

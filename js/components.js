@@ -627,6 +627,7 @@ function loadVue() {
 							<option value="p">Prestige points</option>
 							<option value="t">Tuff points</option>
 							<option value="a">Aura points</option>
+							<option value="f">Fire points</option>
 						</select>
 						<input type="text" v-model="amount" placeholder="Amount (e.g. 1e100)">
 						<button class="opt" v-on:click="changeResource('set')">Set amount</button>
@@ -635,6 +636,7 @@ function loadVue() {
 						<button class="opt" v-on:click="clearAllResources">Reset all resources</button>
 					</div>
 					<div style="margin-top: 12px">
+						<button class="opt" v-on:click="unlockFireNode">Unlock Fire node</button>
 						<button class="opt" v-on:click="unlockUpgrades">Unlock all Prestige, Tuff, and Aura upgrades</button>
 						<button class="opt" v-on:click="lock">Lock panel</button>
 					</div>
@@ -695,9 +697,14 @@ function loadVue() {
 			},
 			clearAllResources() {
 				player.points = new Decimal(0)
-				for (let layer of ["p", "t", "a"])
+				for (let layer of ["p", "t", "a", "f"])
 					player[layer].points = new Decimal(0)
 				this.finishChange("All resource amounts reset.")
+			},
+			unlockFireNode() {
+				player.f.unlockedByTuff = true
+				player.f.unlocked = true
+				this.finishChange("Fire node unlocked.")
 			},
 			unlockUpgrades() {
 				let count = 0

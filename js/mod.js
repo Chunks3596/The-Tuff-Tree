@@ -12,11 +12,16 @@ let modInfo = {
 
 // Set your version in num and name
 let VERSION = {
-	num: "0.3",
-	name: "Fire and achievements",
+	num: "0.4",
+	name: "Fire automation and upgrades",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
+	<h3>v0.4</h3><br>
+		- Reworked Fire into a permanent node unlocked at 1.00e16 Tuff points, with a Fire point clicker and 1-second cooldown.<br>
+		- Added repeatable Fire Strength, Fuel, and Fire Speed buyables.<br>
+		- Added Automatic Fire for 100,000 Fire points.<br>
+		- Expanded the admin panel with Fire point editing and a Fire node unlock control.<br>
 	<h3>v0.3</h3><br>
 		- Added the Fire layer, unlocked at 1e16 Tuff points.<br>
 		- Added an Achievements tab with progression achievements, including visible locked achievements.<br>

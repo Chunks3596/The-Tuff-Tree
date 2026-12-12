@@ -341,21 +341,118 @@ addLayer("f", {
     symbol: "F",
     position: 0,
     startData() { return {
-        unlocked: true,
+        unlocked: false,
+        unlockedByTuff: false,
         points: new Decimal(0),
+        lastFireClick: 0,
     }},
     color: "#ff4500",
     requires: new Decimal("1e16"),
-    resource: "fire points",
     baseResource: "tuff points",
     baseAmount() {return player.t.points},
-    type: "normal",
-    exponent: 0.5,
+    resource: "fire points",
+    type: "none",
     row: 2,
-    hotkeys: [
-        {key: "f", description: "F: Reset for fire points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
-    ],
-    layerShown(){return true}
+    tabFormat: ["main-display", "clickables", "buyables", "upgrades"],
+    clickables: {
+        11: {
+            title: "Gather Fire",
+            display() {
+                let gain = new Decimal(1).add(buyableEffect("f", 11)).times(buyableEffect("f", 12))
+                return "+" + formatWhole(gain) + " Fire points"
+            },
+            canClick() {
+                return Date.now() - player.f.lastFireClick >= buyableEffect("f", 13).toNumber()
+            },
+            onClick() {
+                let gain = new Decimal(1).add(buyableEffect("f", 11)).times(buyableEffect("f", 12))
+                player.f.points = player.f.points.add(gain)
+                player.f.lastFireClick = Date.now()
+            },
+        },
+    },
+    buyables: {
+        11: {
+            title: "Fire Strength",
+            cost(x) {
+                return new Decimal(10).times(new Decimal(2).pow(x))
+            },
+            canAfford() {
+                return player[this.layer].points.gte(this.cost())
+            },
+            effect(x) {
+                return x
+            },
+            display() {
+                return "Level: " + formatWhole(getBuyableAmount(this.layer, this.id))
+                    + "<br>+" + formatWhole(buyableEffect(this.layer, this.id)) + " base Fire gain per click"
+                    + "<br>Cost: " + formatWhole(this.cost()) + " Fire points"
+            },
+            buy() {
+                player.f.points = player.f.points.sub(this.cost())
+                addBuyables(this.layer, this.id, 1)
+            },
+        },
+        12: {
+            title: "Fuel",
+            cost(x) {
+                return new Decimal(25).times(new Decimal(2.5).pow(x))
+            },
+            canAfford() {
+                return player[this.layer].points.gte(this.cost())
+            },
+            effect(x) {
+                return new Decimal(2).pow(x)
+            },
+            display() {
+                return "Level: " + formatWhole(getBuyableAmount(this.layer, this.id))
+                    + "<br>Fire point multiplier: " + format(buyableEffect(this.layer, this.id)) + "x"
+                    + "<br>Cost: " + formatWhole(this.cost()) + " Fire points"
+            },
+            buy() {
+                player.f.points = player.f.points.sub(this.cost())
+                addBuyables(this.layer, this.id, 1)
+            },
+        },
+        13: {
+            title: "Fire Speed",
+            cost(x) {
+                return new Decimal(50).times(new Decimal(3).pow(x))
+            },
+            canAfford() {
+                return player[this.layer].points.gte(this.cost())
+            },
+            effect(x) {
+                return new Decimal(Math.max(100, 1000 * Math.pow(0.9, x.toNumber())))
+            },
+            purchaseLimit: new Decimal(22),
+            display() {
+                return "Level: " + formatWhole(getBuyableAmount(this.layer, this.id))
+                    + "<br>Click cooldown: " + format(buyableEffect(this.layer, this.id).div(1000)) + "s"
+                    + "<br>Cost: " + formatWhole(this.cost()) + " Fire points"
+            },
+            buy() {
+                player.f.points = player.f.points.sub(this.cost())
+                addBuyables(this.layer, this.id, 1)
+            },
+        },
+    },
+    upgrades: {
+        11: {
+            title: "Automatic Fire",
+            description: "Automatically click Gather Fire whenever it is ready.",
+            cost: new Decimal(100000),
+        },
+    },
+    update() {
+        if (!player.f.unlockedByTuff && player.t.points.gte(new Decimal("1e16"))) {
+            player.f.unlockedByTuff = true
+            player.f.unlocked = true
+            needCanvasUpdate = true
+        }
+        if (hasUpgrade("f", 11) && tmp.f.clickables[11].canClick) clickClickable("f", 11)
+    },
+    layerShown(){return player.f.unlockedByTuff}
 })
 
 
@@ -396,8 +493,8 @@ addLayer("ach", {
         },
         15: {
             name: "Into the Fire",
-            done() { return player.f.points.gte(1) },
-            tooltip: "Gain your first Fire point.",
+            done() { return player.f.unlockedByTuff },
+            tooltip: "Unlock Fire by reaching 1.00e16 Tuff points.",
         },
         16: {
             name: "Tuff Veteran",

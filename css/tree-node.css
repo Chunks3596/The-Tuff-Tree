@@ -3,15 +3,16 @@
 	height: 100px;
 	width: 100px;
 	border: var(--hqProperty1);
-	border-color: rgba(0, 0, 0, 0.125);
+	border-color: rgba(255, 255, 255, 0.24);
 	border-radius: 50%;
 	box-shadow: var(--hqProperty2a), var(--hqProperty2b);
 	font-size: 40px;
 	font-family: "Lucida Console", "Courier New", monospace;
-	color: rgba(0, 0, 0, 0.5);
-	text-shadow: var(--hqProperty3);
+	color: rgba(0, 0, 0, 0.68);
+	text-shadow: 0 1px rgba(255, 255, 255, 0.22);
 	padding: 0;
 	margin: 0 10px 0 10px;
+	background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(0, 0, 0, 0.16));
 }
 
 .nodeLabel {
@@ -19,18 +20,169 @@
 	font-family: inherit;
 }
 
+.treeNode.f {
+	position: relative;
+	isolation: isolate;
+	box-shadow: var(--hqProperty2a), 0 0 16px rgba(255, 91, 20, 0.72), 0 0 30px rgba(255, 48, 0, 0.4);
+	animation: fire-node-glow 1.4s ease-in-out infinite alternate;
+}
+
+.treeNode.f::before,
+.treeNode.f::after {
+	content: "";
+	position: absolute;
+	border-radius: 50%;
+	pointer-events: none;
+	z-index: -1;
+}
+
+.treeNode.f::before {
+	inset: -12px;
+	background:
+		radial-gradient(ellipse 22% 42% at 24% 29%, rgba(255, 223, 91, 0.8), transparent 76%),
+		radial-gradient(ellipse 20% 40% at 76% 32%, rgba(255, 119, 24, 0.85), transparent 76%),
+		radial-gradient(ellipse 24% 42% at 51% 12%, rgba(255, 81, 13, 0.72), transparent 76%);
+	filter: blur(5px);
+	opacity: 0.85;
+	transform-origin: center bottom;
+	animation: fire-flicker 900ms ease-in-out infinite alternate;
+}
+
+.treeNode.f::after {
+	inset: 4px;
+	background: radial-gradient(ellipse at 50% 88%, rgba(255, 210, 77, 0.42), transparent 62%);
+	opacity: 0.8;
+	animation: fire-core 1.1s ease-in-out infinite alternate;
+}
+
+.treeNode.f .nodeLabel {
+	position: relative;
+	z-index: 1;
+	text-shadow: 0 0 8px rgba(255, 235, 166, 0.78);
+}
+
+@keyframes fire-node-glow {
+	from {
+		box-shadow: var(--hqProperty2a), 0 0 13px rgba(255, 91, 20, 0.58), 0 0 25px rgba(255, 48, 0, 0.3);
+	}
+	to {
+		box-shadow: var(--hqProperty2a), 0 0 21px rgba(255, 130, 32, 0.85), 0 0 38px rgba(255, 48, 0, 0.52);
+	}
+}
+
+@keyframes fire-flicker {
+	from {
+		opacity: 0.62;
+		transform: scale(0.96) rotate(-2deg);
+	}
+	to {
+		opacity: 0.96;
+		transform: scale(1.05) rotate(2deg);
+	}
+}
+
+@keyframes fire-core {
+	from { opacity: 0.55; }
+	to { opacity: 0.95; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.treeNode.f,
+	.treeNode.f::before,
+	.treeNode.f::after {
+		animation: none;
+	}
+}
+
+.treeNode.e {
+	position: relative;
+	isolation: isolate;
+	border-color: rgba(255, 166, 68, 0.9);
+	color: #fff0bd;
+	text-shadow: 0 0 8px rgba(255, 198, 83, 0.95);
+	background-color: #24100c;
+	background-image:
+		linear-gradient(34deg, transparent 0 42%, rgba(255, 116, 15, 0.95) 43%, rgba(255, 197, 73, 0.82) 44%, transparent 46%),
+		linear-gradient(143deg, transparent 0 35%, rgba(231, 66, 12, 0.95) 36%, rgba(255, 177, 42, 0.78) 37%, transparent 39%),
+		radial-gradient(ellipse at 68% 28%, rgba(255, 112, 16, 0.62), transparent 30%),
+		radial-gradient(ellipse at 31% 73%, rgba(246, 74, 11, 0.5), transparent 27%),
+		linear-gradient(145deg, #3e271f, #100a09 78%);
+	box-shadow: var(--hqProperty2a), 0 0 16px rgba(255, 91, 20, 0.58), 0 0 30px rgba(215, 54, 6, 0.34);
+	animation: magma-glow 2.2s ease-in-out infinite alternate;
+}
+
+.treeNode.e::before,
+.treeNode.e::after {
+	content: "";
+	position: absolute;
+	border-radius: 50%;
+	pointer-events: none;
+	z-index: -1;
+}
+
+.treeNode.e::before {
+	inset: -10px;
+	background:
+		radial-gradient(ellipse at 50% 50%, rgba(255, 104, 13, 0.6), transparent 65%),
+		radial-gradient(ellipse at 30% 72%, rgba(255, 191, 55, 0.38), transparent 55%);
+	filter: blur(7px);
+	opacity: 0.75;
+	animation: magma-heat 1.8s ease-in-out infinite alternate;
+}
+
+.treeNode.e::after {
+	inset: 5px;
+	background:
+		radial-gradient(ellipse at 64% 30%, rgba(255, 215, 92, 0.34), transparent 27%),
+		radial-gradient(ellipse at 33% 72%, rgba(255, 93, 18, 0.3), transparent 35%);
+	opacity: 0.78;
+	animation: magma-heat 2.6s ease-in-out infinite alternate-reverse;
+}
+
+.treeNode.e .nodeLabel {
+	position: relative;
+	z-index: 1;
+}
+
+.treeNode.e.can:hover {
+	box-shadow: var(--hqProperty2a), 0 0 22px rgba(255, 126, 28, 0.82), 0 0 36px rgba(218, 56, 8, 0.48);
+}
+
+@keyframes magma-glow {
+	from {
+		box-shadow: var(--hqProperty2a), 0 0 12px rgba(255, 91, 20, 0.48), 0 0 24px rgba(215, 54, 6, 0.28);
+	}
+	to {
+		box-shadow: var(--hqProperty2a), 0 0 20px rgba(255, 146, 34, 0.78), 0 0 38px rgba(215, 54, 6, 0.48);
+	}
+}
+
+@keyframes magma-heat {
+	from { opacity: 0.54; transform: scale(0.98); }
+	to { opacity: 0.92; transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.treeNode.e,
+	.treeNode.e::before,
+	.treeNode.e::after {
+		animation: none;
+	}
+}
+
 .treeButton {
 	height: 100px;
 	width: 100px;
 	border: var(--hqProperty1);
-	border-color: rgba(0, 0, 0, 0.125);
+	border-color: rgba(255, 255, 255, 0.24);
 	border-radius: 33%;
 	box-shadow: var(--hqProperty2a), var(--hqProperty2b);
 	font-size: 40px;
 	font-family: "Lucida Console", "Courier New", monospace;
-	color: rgba(0, 0, 0, 0.5);
-	text-shadow: var(--hqProperty3);
+	color: rgba(0, 0, 0, 0.68);
+	text-shadow: 0 1px rgba(255, 255, 255, 0.22);
 	padding: 0;
+	background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(0, 0, 0, 0.16));
 }
 
 .smallNode {
@@ -44,8 +196,8 @@
 }
 
 .treeNode.can:hover {
-	transform: scale(1.15, 1.15);
-	box-shadow: var(--hqProperty2a), 0 0 20px var(--points);
+	transform: scale(1.07);
+	box-shadow: var(--hqProperty2a), 0 0 22px rgba(220, 238, 255, 0.45);
 }
 
 .notify {

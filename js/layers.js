@@ -107,7 +107,7 @@ addLayer("t", {
     name: "tuff", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "T", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
-    branches: [["f", "#ff4500", 4]],
+    branches: [["f", "#ff4500", 4], ["en", "#31cfff", 4]],
     startData() { return {
         unlocked: true,
 		points: new Decimal(0),
@@ -120,10 +120,16 @@ addLayer("t", {
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
     exponent: 0.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
-        mult = new Decimal(1)
+        let mult = new Decimal(1)
+        if (hasMilestone("t", 1)) mult = mult.times(2)
+        if (hasMilestone("t", 3)) mult = mult.times(2)
+        if (hasMilestone("t", 5)) mult = mult.times(2)
+        if (challengeCompletions("f", 12) > 0) mult = mult.times(1.5)
         if (hasUpgrade("t", 22)) mult = mult.times(2)
         if (hasUpgrade("t", 25)) mult = mult.times(upgradeEffect("t", 25))
         if (hasUpgrade("t", 28)) mult = mult.times(upgradeEffect("t", 28))
+        if (hasUpgrade("en", 13)) mult = mult.times(upgradeEffect("en", 13))
+        if (hasUpgrade("en", 17)) mult = mult.times(2)
         return mult
     },  
     gainExp() { // Calculate the exponent on main currency from bonuses
@@ -145,6 +151,48 @@ addLayer("t", {
                 return player.tuffResets >= 10
             },
             effectDescription: "Tuff resets no longer reset points or the Prestige layer.",
+        },
+        1: {
+            requirementDescription: "Reach 1 Tuff reset",
+            done() {
+                return player.tuffResets >= 1
+            },
+            effectDescription: "Double Tuff point gain.",
+        },
+        2: {
+            requirementDescription: "Reach 3 Tuff resets",
+            done() {
+                return player.tuffResets >= 3
+            },
+            effectDescription: "Increase base point gain by +1.",
+        },
+        3: {
+            requirementDescription: "Reach 5 Tuff resets",
+            done() {
+                return player.tuffResets >= 5
+            },
+            effectDescription: "Double Tuff point gain again.",
+        },
+        4: {
+            requirementDescription: "Reach 20 Tuff resets",
+            done() {
+                return player.tuffResets >= 20
+            },
+            effectDescription: "Increase base point gain by +1.",
+        },
+        5: {
+            requirementDescription: "Reach 50 Tuff resets",
+            done() {
+                return player.tuffResets >= 50
+            },
+            effectDescription: "Double Tuff point gain again.",
+        },
+        6: {
+            requirementDescription: "Reach 100 Tuff resets",
+            done() {
+                return player.tuffResets >= 100
+            },
+            effectDescription: "Double point gain.",
         },
     },
     row: 1, // Row the layer is in on the tree (0 is the first row)
@@ -233,7 +281,7 @@ addLayer("t", {
             content: ["main-display", "prestige-button", "resource-display", "upgrades"],
         },
         milestones: {
-            content: ["milestones"],
+            content: [["milestones", [1, 2, 3, 0, 4, 5, 6]]],
         },
     },
     layerShown(){return true}
@@ -244,6 +292,7 @@ addLayer("a", {
     name: "aura",
     symbol: "A",
     position: 1,
+    branches: [["en", "#31cfff", 4]],
     startData() { return {
         unlocked: true,
         points: new Decimal(0),
@@ -257,8 +306,42 @@ addLayer("a", {
     exponent: 0.5,
     gainMult() {
         let mult = new Decimal(1)
+        if (hasMilestone("a", 0)) mult = mult.times(2)
+        if (hasMilestone("a", 3)) mult = mult.times(2)
         if (hasUpgrade("a", 36)) mult = mult.times(upgradeEffect("a", 36))
+        if (hasUpgrade("en", 14)) mult = mult.times(2)
+        if (hasUpgrade("en", 19)) mult = mult.times(upgradeEffect("en", 19))
         return mult
+    },
+    milestones: {
+        0: {
+            requirementDescription: "Reach 1 Aura point",
+            done() {
+                return player.a.points.gte(1)
+            },
+            effectDescription: "Double Aura point gain.",
+        },
+        1: {
+            requirementDescription: "Reach 5 Aura points",
+            done() {
+                return player.a.points.gte(5)
+            },
+            effectDescription: "Double point gain.",
+        },
+        2: {
+            requirementDescription: "Reach 25 Aura points",
+            done() {
+                return player.a.points.gte(25)
+            },
+            effectDescription: "Increase base point gain by +1.",
+        },
+        3: {
+            requirementDescription: "Reach 100 Aura points",
+            done() {
+                return player.a.points.gte(100)
+            },
+            effectDescription: "Double Aura point gain again.",
+        },
     },
     row: 1,
     hotkeys: [
@@ -336,15 +419,51 @@ addLayer("a", {
 })
 
 
+function getFireClickGain() {
+    let gain = new Decimal(1).add(buyableEffect("f", 11)).times(buyableEffect("f", 12))
+    if (hasMilestone("f", 0)) gain = gain.add(1)
+    if (hasUpgrade("f", 12)) gain = gain.times(2)
+    if (hasMilestone("f", 1)) gain = gain.times(2)
+    if (hasUpgrade("f", 13)) gain = gain.times(upgradeEffect("f", 13))
+    if (hasUpgrade("e", 61)) gain = gain.times(2)
+    if (hasUpgrade("e", 63)) gain = gain.times(upgradeEffect("e", 63))
+    if (hasUpgrade("e", 66)) gain = gain.times(upgradeEffect("e", 66))
+    if (hasUpgrade("en", 16)) gain = gain.times(upgradeEffect("en", 16))
+    if (hasMilestone("e", 1)) gain = gain.add(1)
+    if (hasAchievement("ach", 23)) gain = gain.times(1.25)
+    return gain
+}
+
+function getEnergyGen() {
+    let gain = new Decimal(1)
+    if (hasUpgrade("en", 11)) gain = gain.times(2)
+    if (hasUpgrade("en", 21)) gain = gain.times(2)
+    if (hasMilestone("en", 0)) gain = gain.times(2)
+    if (hasMilestone("e", 3)) gain = gain.times(2)
+    if (hasUpgrade("e", 65)) gain = gain.times(2)
+    if (hasUpgrade("en", 18)) gain = gain.times(upgradeEffect("en", 18))
+    if (hasUpgrade("en", 24)) gain = gain.times(upgradeEffect("en", 24))
+    return gain
+}
+
+function getFireClickCooldown() {
+    let cooldown = buyableEffect("f", 13).toNumber()
+    if (hasMilestone("f", 2)) cooldown = Math.max(100, cooldown * 0.8)
+    return cooldown
+}
+
+
 addLayer("f", {
     name: "fire",
     symbol: "F",
     position: 0,
+    branches: [["e", "#ff8c24", 4]],
     startData() { return {
         unlocked: false,
         unlockedByTuff: false,
         points: new Decimal(0),
         lastFireClick: 0,
+        challengeStartPoints: new Decimal(0),
     }},
     color: "#ff4500",
     requires: new Decimal("1e16"),
@@ -353,20 +472,128 @@ addLayer("f", {
     resource: "fire points",
     type: "none",
     row: 2,
-    tabFormat: ["main-display", "clickables", "buyables", "upgrades"],
+    tabFormat: {
+        "main tab": {
+            content: ["main-display", "clickables", "buyables", "upgrades"],
+        },
+        milestones: {
+            content: ["milestones"],
+        },
+        trials: {
+            content: ["challenges"],
+        },
+    },
+    milestones: {
+        0: {
+            requirementDescription: "Reach 10 Fire points",
+            done() {
+                return player.f.points.gte(10)
+            },
+            effectDescription: "Gain +1 base Fire point per click.",
+        },
+        1: {
+            requirementDescription: "Reach 100 Fire points",
+            done() {
+                return player.f.points.gte(100)
+            },
+            effectDescription: "Double Fire point gain.",
+        },
+        2: {
+            requirementDescription: "Reach 1,000 Fire points",
+            done() {
+                return player.f.points.gte(1000)
+            },
+            effectDescription: "Reduce the Gather Fire cooldown by 20%, to a 100ms minimum.",
+        },
+        3: {
+            requirementDescription: "Reach 100,000 Fire points",
+            done() {
+                return player.f.points.gte(100000)
+            },
+            effectDescription: "Double point gain.",
+        },
+    },
+    challenges: {
+        11: {
+            name: "Dark Ember Trial",
+            completionLimit: 1,
+            challengeDescription() {
+                let progress = inChallenge(this.layer, this.id)
+                    ? player.points.sub(player.f.challengeStartPoints).max(0)
+                    : new Decimal(0)
+                let restriction = Number(this.id) === 11
+                    ? "Aura upgrades and milestones cannot boost main point gain."
+                    : "Tuff upgrades do not boost main point gain."
+                return restriction + "<br>Progress: "
+                    + format(progress) + " / 1,000,000 points"
+            },
+            goalDescription: "Gain 1,000,000 points while the trial is active.",
+            canComplete() {
+                return player.points.gte(player.f.challengeStartPoints.add(1000000))
+            },
+            rewardDescription: "Multiply point gain by 1.5x.",
+            rewardEffect() {
+                return new Decimal(1.5).pow(challengeCompletions(this.layer, this.id))
+            },
+            rewardDisplay() {
+                return format(this.rewardEffect()) + "x"
+            },
+            onEnter() {
+                player.f.challengeStartPoints = player.points
+            },
+            unlocked() {
+                return player.f.unlockedByTuff
+            },
+            canEnter() {
+                return !maxedChallenge(this.layer, this.id)
+            },
+        },
+        12: {
+            name: "Tuffless Trial",
+            completionLimit: 1,
+            challengeDescription() {
+                let progress = inChallenge(this.layer, this.id)
+                    ? player.points.sub(player.f.challengeStartPoints).max(0)
+                    : new Decimal(0)
+                return "Tuff upgrades do not boost main point gain.<br>Progress: "
+                    + format(progress) + " / 1,000,000 points"
+            },
+            goalDescription: "Gain 1,000,000 points while the trial is active.",
+            canComplete() {
+                return player.points.gte(player.f.challengeStartPoints.add(1000000))
+            },
+            rewardDescription: "Multiply Tuff point gain by 1.5x.",
+            rewardEffect() {
+                return new Decimal(1.5).pow(challengeCompletions(this.layer, this.id))
+            },
+            rewardDisplay() {
+                return format(this.rewardEffect()) + "x"
+            },
+            onEnter() {
+                player.f.challengeStartPoints = player.points
+            },
+            unlocked() {
+                return player.f.unlockedByTuff
+            },
+            canEnter() {
+                return !maxedChallenge(this.layer, this.id)
+            },
+        },
+    },
     clickables: {
         11: {
             title: "Gather Fire",
             display() {
-                let gain = new Decimal(1).add(buyableEffect("f", 11)).times(buyableEffect("f", 12))
-                return "+" + formatWhole(gain) + " Fire points"
+                let gain = getFireClickGain()
+                let cooldownLeft = Math.max(0, getFireClickCooldown() - (Date.now() - player.f.lastFireClick))
+                let status = cooldownLeft > 0 ? "Ready in " + (cooldownLeft / 1000).toFixed(1) + "s" : "Ready"
+                return "+" + format(gain) + " Fire points<br>" + status
             },
             canClick() {
-                return Date.now() - player.f.lastFireClick >= buyableEffect("f", 13).toNumber()
+                return Date.now() - player.f.lastFireClick >= getFireClickCooldown()
             },
             onClick() {
-                let gain = new Decimal(1).add(buyableEffect("f", 11)).times(buyableEffect("f", 12))
-                player.f.points = player.f.points.add(gain)
+                player.f.points = player.f.points.add(getFireClickGain())
                 player.f.lastFireClick = Date.now()
             },
         },
@@ -443,6 +670,38 @@ addLayer("f", {
             description: "Automatically click Gather Fire whenever it is ready.",
             cost: new Decimal(100000),
         },
+        12: {
+            title: "Ember Infusion",
+            description: "Double Fire point gain.",
+            cost: new Decimal(1000),
+        },
+        13: {
+            title: "Infernal Fuel",
+            description: "Fire points boost Fire point gain.",
+            cost: new Decimal(10000),
+            effect() {
+                return player.f.points.add(1).pow(0.1)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        14: {
+            title: "Ashen Insight",
+            description: "Fire points boost point gain.",
+            cost: new Decimal(100000),
+            effect() {
+                return player.f.points.add(1).pow(0.15)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        15: {
+            title: "Fire Automation",
+            description: "Unlock automatic Fire buyable purchases. Configure it in the Automations tab.",
+            cost: new Decimal(5000),
+        },
     },
     update() {
         if (!player.f.unlockedByTuff && player.t.points.gte(new Decimal("1e16"))) {
@@ -451,8 +710,326 @@ addLayer("f", {
             needCanvasUpdate = true
         }
         if (hasUpgrade("f", 11) && tmp.f.clickables[11].canClick) clickClickable("f", 11)
+        if (hasUpgrade("f", 15) && player.automationToggles.fireBuyables) {
+            for (let id of [11, 12, 13]) {
+                if (tmp.f.buyables[id].canBuy) buyBuyable("f", id)
+            }
+        }
     },
     layerShown(){return player.f.unlockedByTuff}
+})
+
+
+addLayer("e", {
+    name: "Magma",
+    symbol: "M",
+    position: 0,
+    startData() { return {
+        unlocked: false,
+        points: new Decimal(0),
+    }},
+    color: "#ff9b35",
+    requires: new Decimal("1e6"),
+    resource: "magma",
+    baseResource: "Fire points",
+    baseAmount() {return player.f.points},
+    type: "normal",
+    exponent: 0.5,
+    row: 3,
+    milestones: {
+        0: {
+            requirementDescription: "Reach 1 Magma",
+            done() {
+                return player.e.points.gte(1)
+            },
+            effectDescription: "Double Magma point gain.",
+        },
+        1: {
+            requirementDescription: "Reach 5 Magma",
+            done() {
+                return player.e.points.gte(5)
+            },
+            effectDescription: "Gain +1 base Fire point per click.",
+        },
+        2: {
+            requirementDescription: "Reach 25 Magma",
+            done() {
+                return player.e.points.gte(25)
+            },
+            effectDescription: "Double point gain.",
+        },
+        3: {
+            requirementDescription: "Reach 100 Magma",
+            done() {
+                return player.e.points.gte(100)
+            },
+            effectDescription: "Double Energy generation.",
+        },
+    },
+    resetsNothing() {
+        return true
+    },
+    gainMult() {
+        let mult = new Decimal(1)
+        if (hasMilestone("e", 0)) mult = mult.times(2)
+        if (hasUpgrade("e", 64)) mult = mult.times(upgradeEffect("e", 64))
+        if (hasUpgrade("en", 25)) mult = mult.times(2)
+        if (hasAchievement("ach", 26)) mult = mult.times(1.5)
+        return mult
+    },
+    tabFormat: {
+        "main tab": {
+            content: ["main-display", "prestige-button", "resource-display", "upgrades"],
+        },
+        milestones: {
+            content: ["milestones"],
+        },
+    },
+    upgrades: {
+        61: {
+            title: "Lava Heart",
+            description: "Double Fire point gain.",
+            cost: new Decimal(1),
+        },
+        62: {
+            title: "Kindling",
+            description: "Double point gain.",
+            cost: new Decimal(3),
+        },
+        63: {
+            title: "Cinder Engine",
+            description: "Magma boosts Fire point gain.",
+            cost: new Decimal(10),
+            effect() {
+                return player.e.points.add(1).pow(0.1)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        64: {
+            title: "Volcanic Pressure",
+            description: "Magma points boost Magma point gain.",
+            cost: new Decimal(25),
+            effect() {
+                return player.e.points.add(1).pow(0.1)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        65: {
+            title: "Thermal Generator",
+            description: "Double Energy generation.",
+            cost: new Decimal(50),
+        },
+        66: {
+            title: "Molten Conduit",
+            description: "Magma points boost Fire point gain.",
+            cost: new Decimal(100),
+            effect() {
+                return player.e.points.add(1).pow(0.15)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+    },
+    layerShown() {
+        return player.e.unlocked || player.f.points.gte(new Decimal("1e6"))
+    },
+})
+
+
+addLayer("en", {
+    name: "Energy",
+    symbol: "E",
+    position: 1,
+    branches: [["e", "#ff9b35", 4]],
+    startData() { return {
+        unlocked: false,
+        points: new Decimal(0),
+    }},
+    color: "#31cfff",
+    resource: "energy",
+    type: "none",
+    row: 2,
+    tooltip() {
+        return "Reach 1.00e16 Tuff points and 1.00e16 Aura points to unlock Energy."
+    },
+    tooltipLocked() {
+        return "Requires 1.00e16 Tuff points and 1.00e16 Aura points. You have "
+            + format(player.t.points) + " Tuff points and " + format(player.a.points) + " Aura points."
+    },
+    tabFormat: {
+        "main tab": {
+            content: [
+                "main-display",
+                ["display-text", "Energy is generated passively and improved by upgrades and Magma milestones."],
+                "upgrades",
+            ],
+        },
+        milestones: {
+            content: ["milestones"],
+        },
+    },
+    milestones: {
+        0: {
+            requirementDescription: "Reach 10 Energy",
+            done() {
+                return player.en.points.gte(10)
+            },
+            effectDescription: "Double Energy generation.",
+        },
+        1: {
+            requirementDescription: "Reach 100 Energy",
+            done() {
+                return player.en.points.gte(100)
+            },
+            effectDescription: "Increase base point gain by +1.",
+        },
+        2: {
+            requirementDescription: "Reach 1,000 Energy",
+            done() {
+                return player.en.points.gte(1000)
+            },
+            effectDescription: "Double point gain.",
+        },
+    },
+    upgrades: {
+        11: {
+            title: "Power Grid",
+            description: "Double Energy generation.",
+            cost: new Decimal(5),
+        },
+        12: {
+            title: "Volt Surge",
+            description: "Double point gain.",
+            cost: new Decimal(25),
+        },
+        13: {
+            title: "Magma Resonance",
+            description: "Magma points boost Tuff point gain.",
+            cost: new Decimal(100),
+            effect() {
+                return player.e.points.add(1).pow(0.1)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        14: {
+            title: "Radiant Current",
+            description: "Double Aura point gain.",
+            cost: new Decimal(250),
+        },
+        15: {
+            title: "Overcharge",
+            description: "Energy points boost point gain.",
+            cost: new Decimal(1000),
+            effect() {
+                return player.en.points.add(1).pow(0.1)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        16: {
+            title: "Lightning Rod",
+            description: "Energy points boost Fire point gain.",
+            cost: new Decimal(2500),
+            effect() {
+                return player.en.points.add(1).pow(0.15)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        17: {
+            title: "Tuff Resonator",
+            description: "Double Tuff point gain.",
+            cost: new Decimal(5000),
+        },
+        18: {
+            title: "Magma Dynamo",
+            description: "Magma points boost Energy generation.",
+            cost: new Decimal(10000),
+            effect() {
+                return player.e.points.add(1).pow(0.1)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        19: {
+            title: "Radiant Pulse",
+            description: "Energy points boost Aura point gain.",
+            cost: new Decimal(25000),
+            effect() {
+                return player.en.points.add(1).pow(0.1)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        21: {
+            title: "Relay Network",
+            description: "Double Energy generation.",
+            cost: new Decimal(50000),
+        },
+        22: {
+            title: "Ion Storm",
+            description: "Energy points boost point gain.",
+            cost: new Decimal(100000),
+            effect() {
+                return player.en.points.add(1).pow(0.15)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        23: {
+            title: "Capacitor Bank",
+            description: "Increase base point gain by +1.",
+            cost: new Decimal(200000),
+        },
+        24: {
+            title: "Tuff Current",
+            description: "Tuff points boost Energy generation.",
+            cost: new Decimal(400000),
+            effect() {
+                return player.t.points.add(1).pow(0.05)
+            },
+            effectDisplay() {
+                return format(upgradeEffect(this.layer, this.id)) + "x"
+            },
+        },
+        25: {
+            title: "Magma Coil",
+            description: "Double Magma point gain.",
+            cost: new Decimal(750000),
+        },
+        26: {
+            title: "Maximum Current",
+            description: "Double point gain.",
+            cost: new Decimal(1500000),
+        },
+    },
+    update(diff) {
+        if (!player.en.unlocked
+            && player.t.points.gte(new Decimal("1e16"))
+            && player.a.points.gte(new Decimal("1e16"))) {
+            player.en.unlocked = true
+            needCanvasUpdate = true
+        }
+        if (player.en.unlocked && diff > 0) {
+            addPoints("en", getEnergyGen().times(diff))
+        }
+    },
+    layerShown() {
+        return player.en.unlocked
+            || (player.t.points.gte(new Decimal("1e16")) && player.a.points.gte(new Decimal("1e16")))
+    },
 })
 
 
@@ -510,6 +1087,41 @@ addLayer("ach", {
             name: "Automation",
             done() { return hasUpgrade("t", 26) },
             tooltip: "Unlock Prestige upgrade automation.",
+        },
+        19: {
+            name: "Ember Infusion",
+            done() { return hasUpgrade("f", 12) },
+            tooltip: "Buy Ember Infusion.",
+        },
+        21: {
+            name: "Infernal Fuel",
+            done() { return hasUpgrade("f", 13) },
+            tooltip: "Buy Infernal Fuel.",
+        },
+        22: {
+            name: "Ashen Insight",
+            done() { return hasUpgrade("f", 14) },
+            tooltip: "Buy Ashen Insight.",
+        },
+        23: {
+            name: "Kindled",
+            done() { return player.f.points.gte(10000) },
+            tooltip: "Reach 10,000 Fire points. Reward: 1.25x Fire point gain.",
+        },
+        24: {
+            name: "Tuff Titan",
+            done() { return player.tuffResets >= 100 },
+            tooltip: "Complete 100 Tuff resets. Reward: 1.25x point gain.",
+        },
+        25: {
+            name: "Trialblazer",
+            done() { return challengeCompletions("f", 11) > 0 || challengeCompletions("f", 12) > 0 },
+            tooltip: "Complete either Fire trial. Reward: 1.25x point gain.",
+        },
+        26: {
+            name: "Magma Crown",
+            done() { return player.e.points.gte(10) },
+            tooltip: "Reach 10 magma. Reward: 1.5x magma gain.",
         },
     },
     layerShown(){return true}

@@ -12,11 +12,22 @@ let modInfo = {
 
 // Set your version in num and name
 let VERSION = {
-	num: "0.4",
-	name: "Fire automation and upgrades",
+	num: "0.5",
+	name: "Energy and Magma expansion",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
+	<h3>v0.5</h3><br>
+		- Expanded Tuff milestones through 100 resets and added Aura and Fire milestone rewards.<br>
+		- Added Fire buyable automation, controlled from the Automations tab.<br>
+		- Added the Dark Ember and Tuffless trials, with permanent point and Tuff gain rewards.<br>
+		- Added achievement rewards for major Tuff, Fire, trial, and Magma milestones.<br>
+		- Added the Magma layer, unlocked from Fire points, with milestones and upgrades.<br>
+		- Added Energy, unlocked by reaching 1.00e16 Tuff and Aura points, with passive generation and milestones.<br>
+		- Added 15 Energy upgrades for point, layer, and cross-resource bonuses.<br>
+		- Added Fire upgrades including Ember Infusion, Infernal Fuel, and Ashen Insight.<br>
+		- Refreshed game visuals, including animated Fire and molten Magma nodes.<br>
+		- Expanded admin controls for Fire, Magma, and Energy resources, unlocks, and upgrades.<br>
 	<h3>v0.4</h3><br>
 		- Reworked Fire into a permanent node unlocked at 1.00e16 Tuff points, with a Fire point clicker and 1-second cooldown.<br>
 		- Added repeatable Fire Strength, Fuel, and Fire Speed buyables.<br>
@@ -59,8 +70,15 @@ function getPointGen() {
 		return new Decimal(0)
 
 	let gain = new Decimal(1)
+	let auraTrial = inChallenge('f', 11)
+	let tuffTrial = inChallenge('f', 12)
 	if (hasUpgrade('p', 16)) gain = gain.add(1)
-	if (hasUpgrade('a', 34)) gain = gain.add(1)
+	if (!auraTrial && hasUpgrade('a', 34)) gain = gain.add(1)
+	if (hasMilestone('t', 2)) gain = gain.add(1)
+	if (hasMilestone('t', 4)) gain = gain.add(1)
+	if (!auraTrial && hasMilestone('a', 2)) gain = gain.add(1)
+	if (hasMilestone('en', 1)) gain = gain.add(1)
+	if (hasUpgrade('en', 23)) gain = gain.add(1)
 	if (hasUpgrade('p', 11)) gain = gain.times(2)
 	if (hasUpgrade('p', 12)) gain = gain.times(upgradeEffect('p', 12))
 	gain = gain.times(gainMult())
@@ -68,13 +86,29 @@ function getPointGen() {
 	if (hasUpgrade('p', 17)) gain = gain.times(2)
 	if (hasUpgrade('p', 15)) gain = gain.pow(1.1)
 	if (hasUpgrade('p', 19)) gain = gain.pow(1.05)
-	if (hasUpgrade('t', 21)) gain = gain.times(upgradeEffect('t', 21))
-	if (hasUpgrade('t', 23)) gain = gain.times(upgradeEffect('t', 23))
-	if (hasUpgrade('t', 24)) gain = gain.times(upgradeEffect('t', 24))
-	if (hasUpgrade('a', 31)) gain = gain.times(2)
-	if (hasUpgrade('a', 32)) gain = gain.times(2)
-	if (hasUpgrade('a', 33)) gain = gain.times(upgradeEffect('a', 33))
-	if (hasUpgrade('a', 35)) gain = gain.times(upgradeEffect('a', 35))
+	if (!tuffTrial && hasUpgrade('t', 21)) gain = gain.times(upgradeEffect('t', 21))
+	if (!tuffTrial && hasUpgrade('t', 23)) gain = gain.times(upgradeEffect('t', 23))
+	if (!tuffTrial && hasUpgrade('t', 24)) gain = gain.times(upgradeEffect('t', 24))
+	if (hasMilestone('t', 6)) gain = gain.times(2)
+	if (!auraTrial) {
+		if (hasUpgrade('a', 31)) gain = gain.times(2)
+		if (hasUpgrade('a', 32)) gain = gain.times(2)
+		if (hasMilestone('a', 1)) gain = gain.times(2)
+		if (hasUpgrade('a', 33)) gain = gain.times(upgradeEffect('a', 33))
+		if (hasUpgrade('a', 35)) gain = gain.times(upgradeEffect('a', 35))
+	}
+	if (hasMilestone('f', 3)) gain = gain.times(2)
+	if (hasMilestone('e', 2)) gain = gain.times(2)
+	if (hasMilestone('en', 2)) gain = gain.times(2)
+	if (hasUpgrade('en', 12)) gain = gain.times(2)
+	if (hasUpgrade('en', 15)) gain = gain.times(upgradeEffect('en', 15))
+	if (hasUpgrade('en', 22)) gain = gain.times(upgradeEffect('en', 22))
+	if (hasUpgrade('en', 26)) gain = gain.times(2)
+	if (hasUpgrade('e', 62)) gain = gain.times(2)
+	if (hasUpgrade('f', 14)) gain = gain.times(upgradeEffect('f', 14))
+	if (challengeCompletions('f', 11) > 0) gain = gain.times(1.5)
+	if (hasAchievement('ach', 24)) gain = gain.times(1.25)
+	if (hasAchievement('ach', 25)) gain = gain.times(1.25)
 	return gain
 }
 
@@ -91,6 +125,7 @@ function addedPlayerData() { return {
 		prestigeUpgrades: true,
 		tuffUpgrades: true,
 		prestigeResets: true,
+		fireBuyables: true,
 	},
 }}
 

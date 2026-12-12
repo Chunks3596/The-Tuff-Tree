@@ -2,10 +2,15 @@
 body {
 	color: var(--color);
 	overflow: hidden;
-	--background: #0f0f0f;
-	--color: #dfdfdf;
-	--points: #ffffff;
-	background: var(--background)
+	--background: #0b111b;
+	--color: #e5edf7;
+	--points: #f5f9ff;
+	background-color: var(--background);
+	background-image:
+		radial-gradient(ellipse at 50% 0%, rgba(71, 105, 154, 0.2), transparent 58%),
+		radial-gradient(ellipse at 100% 100%, rgba(38, 72, 111, 0.12), transparent 45%);
+	background-attachment: fixed;
+	line-height: 1.45;
 }
 
 /* General text */
@@ -16,7 +21,8 @@ h1, h2, h3, b, input {
 
 /* These are styles for different states of components. You can make layer-specific versions with .c.locked, for example */
 .locked {
-	background-color: #bf8f8f;
+	background-color: #49353f;
+	color: #f0dfe5;
 	cursor: not-allowed;
 }
 
@@ -26,12 +32,13 @@ h1, h2, h3, b, input {
 }
 
 .can:hover {
-	transform: scale(1.15, 1.15);
-	box-shadow: 0 0 20px var(--points)
+	transform: scale(1.05);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 16px rgba(190, 220, 255, 0.28);
 }
 
 .bought {
-	background-color: #77bf5f;
+	background-color: #28543e;
+	color: #e6fff0;
 	cursor: default;
 }
 

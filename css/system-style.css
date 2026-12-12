@@ -1,5 +1,6 @@
 * {
-	transition-duration: 0.5s;
+	transition-duration: 0.2s;
+	transition-timing-function: ease;
 	text-align: center;
 	font-family: "Inconsolata", monospace;
 	font-weight: bold;
@@ -13,6 +14,11 @@
 *:focus {
 	outline: none;
 	webkit-outline: none;
+}
+
+*:focus-visible {
+	outline: 2px solid #9bd5ff;
+	outline-offset: 3px;
 }
 
 html, body {
@@ -29,7 +35,9 @@ td {
 	flex-flow: column wrap;
 	justify-content: center;
 	align-items: center;
+	width: 100%;
 	max-width: 100%;
+	box-sizing: border-box;
 	margin: 0 auto;
 }
 
@@ -38,7 +46,9 @@ td {
 	flex-flow: row wrap;
 	justify-content: center;
 	align-items: center;
+	width: 100%;
 	max-width: 100%;
+	box-sizing: border-box;
 	margin: 0 auto;
 }
 

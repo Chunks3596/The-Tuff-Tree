@@ -33,6 +33,10 @@ function loadVue() {
 				<label><input type="checkbox" v-model="player.automationToggles.prestigeResets" :disabled="!hasUpgrade('t', 29)" @change="save()">
 					Auto Prestige resets<span v-if="!hasUpgrade('t', 29)"> (locked)</span></label>
 			</div>
+			<div class="automationOption" :class="{locked: !hasUpgrade('f', 15)}">
+				<label><input type="checkbox" v-model="player.automationToggles.fireBuyables" :disabled="!hasUpgrade('f', 15)" @change="save()">
+					Auto-buy Fire buyables<span v-if="!hasUpgrade('f', 15)"> (locked)</span></label>
+			</div>
 		</div>
 		`
 	})
@@ -628,6 +632,8 @@ function loadVue() {
 							<option value="t">Tuff points</option>
 							<option value="a">Aura points</option>
 							<option value="f">Fire points</option>
+							<option value="e">Magma points</option>
+							<option value="en">Energy points</option>
 						</select>
 						<input type="text" v-model="amount" placeholder="Amount (e.g. 1e100)">
 						<button class="opt" v-on:click="changeResource('set')">Set amount</button>
@@ -637,7 +643,9 @@ function loadVue() {
 					</div>
 					<div style="margin-top: 12px">
 						<button class="opt" v-on:click="unlockFireNode">Unlock Fire node</button>
-						<button class="opt" v-on:click="unlockUpgrades">Unlock all Prestige, Tuff, and Aura upgrades</button>
+						<button class="opt" v-on:click="unlockMagmaNode">Unlock Magma node</button>
+						<button class="opt" v-on:click="unlockEnergyNode">Unlock Energy node</button>
+						<button class="opt" v-on:click="unlockUpgrades">Unlock all layer upgrades</button>
 						<button class="opt" v-on:click="lock">Lock panel</button>
 					</div>
 				</div>
@@ -697,7 +705,7 @@ function loadVue() {
 			},
 			clearAllResources() {
 				player.points = new Decimal(0)
-				for (let layer of ["p", "t", "a", "f"])
+				for (let layer of ["p", "t", "a", "f", "e", "en"])
 					player[layer].points = new Decimal(0)
 				this.finishChange("All resource amounts reset.")
 			},
@@ -706,9 +714,17 @@ function loadVue() {
 				player.f.unlocked = true
 				this.finishChange("Fire node unlocked.")
 			},
+			unlockMagmaNode() {
+				player.e.unlocked = true
+				this.finishChange("Magma node unlocked.")
+			},
+			unlockEnergyNode() {
+				player.en.unlocked = true
+				this.finishChange("Energy node unlocked.")
+			},
 			unlockUpgrades() {
 				let count = 0
-				for (let layer of ["p", "t", "a"]) {
+				for (let layer of ["p", "t", "a", "f", "e", "en"]) {
 					for (let id in layers[layer].upgrades) {
 						if (!/^\d+$/.test(id)) continue
 						let upgradeId = Number(id)

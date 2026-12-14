@@ -147,12 +147,15 @@ function fixSave() {
 		["ge", 14, "ob", 17],
 	];
 	const ownedAutomationMoves = automationUpgradeMoves.filter(([from, oldId]) =>
+		player[from] &&
+		Array.isArray(player[from].upgrades) &&
 		player[from].upgrades.some(id => Number(id) === oldId)
 	);
 	for (const [from, oldId] of ownedAutomationMoves) {
 		player[from].upgrades = player[from].upgrades.filter(id => Number(id) !== oldId);
 	}
 	for (const [, , to, newId] of ownedAutomationMoves) {
+		if (!player[to] || !Array.isArray(player[to].upgrades)) continue;
 		if (!player[to].upgrades.some(id => Number(id) === newId)) {
 			player[to].upgrades.push(newId.toString());
 		}
@@ -214,7 +217,7 @@ function load() {
 
 	if (get === null || get === undefined) {
 		player = getStartPlayer();
-		options = getStartOptions();
+		loadOptions();
 	}
 	else {
 		player = Object.assign(getStartPlayer(), JSON.parse(decodeURIComponent(escape(atob(get)))));
@@ -305,7 +308,7 @@ function importSave(imported = undefined, forced = false) {
 		player.versionType = getModID();
 		fixSave();
 		versionCheck();
-		NaNcheck(save)
+		NaNcheck(player)
 		save();
 		window.location.reload();
 	} catch (e) {
@@ -341,7 +344,7 @@ var saveInterval = setInterval(function () {
 }, 5000);
 
 window.onbeforeunload = () => {
-    if (player.autosave) {
+    if (options && options.autosave) {
         save();
     }
 };

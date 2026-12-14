@@ -8,6 +8,7 @@ const TMT_VERSION = {
 }
 
 function getResetGain(layer, useType = null) {
+	if (!tmp[layer]) return decimalZero
 	let type = useType
 	if (!useType){ 
 		type = tmp[layer].type
@@ -116,6 +117,7 @@ function shouldNotify(layer){
 
 function canReset(layer)
 {	
+	if (!tmp[layer]) return false
 	if (layers[layer].canReset!== undefined)
 		return run(layers[layer].canReset, layers[layer])
 	else if(tmp[layer].type == "normal")
@@ -402,6 +404,7 @@ function hardReset(resetOptions) {
 }
 
 var ticking = false
+var nanCheckElapsed = 0
 
 var interval = setInterval(function() {
 	if (player===undefined||tmp===undefined) return;
@@ -431,10 +434,12 @@ var interval = setInterval(function() {
 	updateWidth()
 	updateTabFormats()
 	gameLoop(diff)
-	fixNaNs()
+	nanCheckElapsed += trueDiff
+	if (nanCheckElapsed >= 1) {
+		nanCheckElapsed = 0
+		fixNaNs()
+	}
 	adjustPopupTime(trueDiff)
 	updateParticles(trueDiff)
 	ticking = false
 }, 50)
-
-setInterval(function() {needCanvasUpdate = true}, 500)

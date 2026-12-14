@@ -1,12 +1,15 @@
 function hasUpgrade(layer, id) {
+	if (!player[layer] || !player[layer].upgrades || !tmp[layer]) return false
 	return ((player[layer].upgrades.includes(toNumber(id)) || player[layer].upgrades.includes(id.toString())) && !tmp[layer].deactivated)
 }
 
 function hasMilestone(layer, id) {
+	if (!player[layer] || !player[layer].milestones || !tmp[layer]) return false
 	return ((player[layer].milestones.includes(toNumber(id)) || player[layer].milestones.includes(id.toString())) && !tmp[layer].deactivated)
 }
 
 function hasAchievement(layer, id) {
+	if (!player[layer] || !player[layer].achievements || !tmp[layer]) return false
 	return ((player[layer].achievements.includes(toNumber(id)) || player[layer].achievements.includes(id.toString())) && !tmp[layer].deactivated)
 }
 
@@ -19,7 +22,7 @@ function maxedChallenge(layer, id) {
 }
 
 function challengeCompletions(layer, id) {
-	return (player[layer].challenges[id])
+	return (player[layer] && player[layer].challenges ? player[layer].challenges[id] : 0)
 }
 
 function canEnterChallenge(layer, id){
@@ -31,7 +34,7 @@ function canExitChallenge(layer, id){
 }
 
 function getBuyableAmount(layer, id) {
-	return (player[layer].buyables[id])
+	return (player[layer] && player[layer].buyables ? player[layer].buyables[id] : decimalZero)
 }
 
 function setBuyableAmount(layer, id, amt) {
@@ -59,15 +62,15 @@ function setGridData(layer, id, data) {
 }
 
 function upgradeEffect(layer, id) {
-	return (tmp[layer].upgrades[id].effect)
+	return (tmp[layer] && tmp[layer].upgrades && tmp[layer].upgrades[id] ? tmp[layer].upgrades[id].effect : decimalZero)
 }
 
 function challengeEffect(layer, id) {
-	return (tmp[layer].challenges[id].rewardEffect)
+	return (tmp[layer] && tmp[layer].challenges && tmp[layer].challenges[id] ? tmp[layer].challenges[id].rewardEffect : decimalZero)
 }
 
 function buyableEffect(layer, id) {
-	return (tmp[layer].buyables[id].effect)
+	return (tmp[layer] && tmp[layer].buyables && tmp[layer].buyables[id] ? tmp[layer].buyables[id].effect : decimalZero)
 }
 
 function clickableEffect(layer, id) {

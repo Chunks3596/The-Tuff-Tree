@@ -168,15 +168,15 @@ addLayer("p", {
         11: {
             title: "Begin",
             description: "Generate an additional 2 points per second.",
-            cost: new Decimal(2),
+            cost: new Decimal(1),
             effectDisplay: fixedUpgradeDisplay("+2 points per second"),
         },
         12: {
             title: "Prestige Boost",
             description: "Prestige points boost point gain.",
-            cost: new Decimal(8),
+            cost: new Decimal(3),
             effect() {
-                return player[this.layer].points.add(1).pow(hasUpgrade(this.layer, 14) ? 0.15 : 0.12)
+                return player[this.layer].points.add(1).pow(hasUpgrade(this.layer, 14) ? 0.2 : 0.15)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -199,21 +199,21 @@ addLayer("p", {
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
             },
-            cost: new Decimal(20),
+            cost: new Decimal(10),
             effect() {
-                return player.points.add(1).pow(0.05)
+                return player.points.add(1).pow(0.1)
             },
         },
         14: {
             title: "Prestigious Intensity",
             description: "Increase Prestige Boost's exponent from 0.12 to 0.15.",
-            cost: new Decimal(50),
+            cost: new Decimal(20),
             effectDisplay: fixedUpgradeDisplay("Prestige Boost exponent: 0.15"),
         },
         15: {
             title: "More Prestige",
             description: "Points boost Prestige point gain.",
-            cost: new Decimal(125),
+            cost: new Decimal(50),
             effect() {
                 return player.points.add(1).pow(0.03)
             },
@@ -222,15 +222,18 @@ addLayer("p", {
             },
         },
         16: {
-            title: "More Points",
-            description: "Increase base point gain by +1 point per second.",
-            cost: new Decimal(300),
-            effectDisplay: fixedUpgradeDisplay("+1 point per second"),
+            title: "Massive Points",
+            description: "Multiply point gain by 10x.",
+            cost: new Decimal(100),
+            effect() {
+                return new Decimal(10)
+            },
+            effectDisplay: fixedUpgradeDisplay("10x point gain"),
         },
         17: {
             title: "Upgrade Power",
             description: "Each purchased Prestige upgrade slightly boosts point gain.",
-            cost: new Decimal(800),
+            cost: new Decimal(200),
             effect() {
                 return new Decimal(1.02).pow(player.p.upgrades.length)
             },
@@ -241,19 +244,19 @@ addLayer("p", {
         18: {
             title: "Prestige Mastery",
             description: "Increase Prestige point gain by 25%.",
-            cost: new Decimal(2000),
+            cost: new Decimal(1000),
             effectDisplay: fixedUpgradeDisplay("1.25x Prestige point gain"),
         },
         19: {
             title: "Prestige Ascension",
             description: "Raise point gain to the power of 1.02.",
-            cost: new Decimal(5000),
+            cost: new Decimal(2000),
             effectDisplay: fixedUpgradeDisplay("Point gain ^1.02"),
         },
         20: {
             title: "Reverse Prestige",
             description: "Prestige points boost Prestige point gain.",
-            cost: new Decimal(12000),
+            cost: new Decimal(5000),
             effect() {
                 return player.p.points.add(1).pow(0.05)
             },
@@ -264,7 +267,7 @@ addLayer("p", {
         21: {
             title: "Prestige Legacy",
             description: "Total Prestige points slightly boost point gain.",
-            cost: new Decimal(25000),
+            cost: new Decimal(12500),
             effect() {
                 return player.p.total.add(1).pow(0.02)
             },
@@ -275,13 +278,13 @@ addLayer("p", {
         22: {
             title: "Slow Burn",
             description: "Increase base point gain by +0.25 points per second.",
-            cost: new Decimal(50000),
+            cost: new Decimal(30000),
             effectDisplay: fixedUpgradeDisplay("+0.25 points per second"),
         },
         23: {
             title: "Column Leader",
             description: "Purchased Prestige upgrades slightly boost Prestige point gain.",
-            cost: new Decimal(100000),
+            cost: new Decimal(75000),
             effect() {
                 return new Decimal(1.01).pow(player.p.upgrades.length)
             },
@@ -292,13 +295,13 @@ addLayer("p", {
         24: {
             title: "Solar Potential",
             description: "Raise point gain to the power of 1.01.",
-            cost: new Decimal(200000),
+            cost: new Decimal(150000),
             effectDisplay: fixedUpgradeDisplay("Point gain ^1.01"),
         },
         25: {
             title: "Prestige Resonance",
             description: "Prestige points boost point gain.",
-            cost: new Decimal(400000),
+            cost: new Decimal(300000),
             effect() {
                 return player.p.points.add(1).pow(0.04)
             },

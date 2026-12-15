@@ -12,11 +12,18 @@ let modInfo = {
 
 // Set your version in num and name
 let VERSION = {
-	num: "0.6",
-	name: "Massive Update",
+	num: "0.7",
+	name: "Progression Update",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
+	<h3>v0.7 - Progression Update</h3><br>
+		- Rebalanced early Prestige upgrades with stronger effects and lower costs, added a 100,000-cost upgrade that passively generates 10% of current Prestige reset gain per second, and increased Prestige Ascension and Solar Potential to 1.07 and 1.04.<br>
+		- Hold Left Shift to view a live breakdown of the current point gain formula.<br>
+		- Upgrade lists now show all available upgrades and sort them from cheapest to most expensive.<br>
+		- Tuff Foundations now preserves points on Prestige resets, and Tuff Legacy permanently preserves Tuff Foundations, Prestige Automation, and Prestige Autoreset through higher-layer resets.<br>
+		- Unlocked nodes stay unlocked, Fire Speed can now reach a 0.01-second minimum, and Energy gain upgrades have been strengthened.<br>
+		- Added Coal upgrades that boost Fire, Magma, and Basalt gain.<br>
 	<h3>v0.6 - Massive Update</h3><br>
 		- Reworked early Prestige progression with a 16-upgrade path, a first upgrade that adds 2 points per second, a lower Prestige requirement, and cheaper early upgrades.<br>
 		- Expanded Energy with more production and gain upgrades, additional milestones, and better early progression; raised Magma requirements and added higher-cost Magma upgrades.<br>
@@ -83,65 +90,85 @@ function canGenPoints(){
 
 // Calculate points/sec!
 function getPointGen() {
-	if(!canGenPoints())
+	if(!canGenPoints()) {
+		tmp.pointGenFormula = "0 points/sec"
 		return new Decimal(0)
+	}
 
 	let gain = new Decimal(1)
+	let formula = "1"
+	function addBonus(amount, source) {
+		gain = gain.add(amount)
+		if (!new Decimal(amount).eq(0)) {
+			formula = "(" + formula + " + " + format(amount) + " (" + source + "))"
+		}
+	}
+	function multiplyGain(multiplier, source) {
+		gain = gain.times(multiplier)
+		if (!new Decimal(multiplier).eq(1)) {
+			formula = "(" + formula + " x " + format(multiplier) + " (" + source + "))"
+		}
+	}
+	function raiseGain(exponent, source) {
+		gain = gain.pow(exponent)
+		formula = "(" + formula + ")^" + exponent + " (" + source + ")"
+	}
 	let auraTrial = inChallenge('f', 11)
 	let tuffTrial = inChallenge('f', 12)
-	if (hasUpgrade('p', 11)) gain = gain.add(2)
-	if (hasUpgrade('p', 16)) gain = gain.times(10)
-	if (hasUpgrade('p', 22)) gain = gain.add(0.25)
-	if (!auraTrial && hasUpgrade('a', 34)) gain = gain.add(1)
-	if (hasMilestone('t', 2)) gain = gain.add(1)
-	if (hasMilestone('t', 4)) gain = gain.add(1)
-	if (!auraTrial && hasMilestone('a', 2)) gain = gain.add(1)
-	if (hasMilestone('en', 1)) gain = gain.add(1)
-	if (hasUpgrade('en', 23)) gain = gain.add(1)
+	if (hasUpgrade('p', 11)) addBonus(3, "Begin")
+	if (hasUpgrade('p', 16)) multiplyGain(upgradeEffect('p', 16), "Massive Points")
+	if (hasUpgrade('p', 22)) addBonus(0.25, "Slow Burn")
+	if (!auraTrial && hasUpgrade('a', 34)) addBonus(1, "Aura upgrade")
+	if (hasMilestone('t', 2)) addBonus(1, "Tuff milestone")
+	if (hasMilestone('t', 4)) addBonus(1, "Tuff milestone")
+	if (!auraTrial && hasMilestone('a', 2)) addBonus(1, "Aura milestone")
+	if (hasMilestone('en', 1)) addBonus(1, "Energy milestone")
+	if (hasUpgrade('en', 23)) addBonus(1, "Energy upgrade")
 	if (tmp.b && tmp.b.buyables && tmp.b.buyables[12])
-		gain = gain.add(buyableEffect('b', 12))
-	if (hasMilestone('w', 1)) gain = gain.add(1)
-	if (hasMilestone('b', 1)) gain = gain.add(1)
-	gain = gain.times(gainMult())
+		addBonus(buyableEffect('b', 12), "Brick buyable")
+	if (hasMilestone('w', 1)) addBonus(1, "Water milestone")
+	if (hasMilestone('b', 1)) addBonus(1, "Brick milestone")
+	multiplyGain(gainMult(), "Prestige upgrades")
 	if (tmp.b && tmp.b.buyables && tmp.b.buyables[15])
-		gain = gain.times(buyableEffect('b', 15))
+		multiplyGain(buyableEffect('b', 15), "Brick buyable")
 	for (let layer of ['sh', 'co', 'pr', 'tg', 'ks', 'ci', 'ge', 'sp', 'ba', 'qu']) {
-		if (hasUpgrade(layer, 11)) gain = gain.times(1.5)
+		if (hasUpgrade(layer, 11)) multiplyGain(1.5, layer.toUpperCase() + " upgrade")
 	}
-	if (hasUpgrade('ob', 12)) gain = gain.times(2)
-	if (hasUpgrade('ob', 14)) gain = gain.times(upgradeEffect('ob', 14))
-	if (hasUpgrade('w', 11)) gain = gain.times(2)
-	if (hasUpgrade('w', 12)) gain = gain.times(upgradeEffect('w', 12))
-	if (hasMilestone('w', 2)) gain = gain.times(2)
-	gain = gain.times(buyableEffect('b', 11))
-	if (hasMilestone('b', 2)) gain = gain.times(2)
-	if (hasUpgrade('p', 17)) gain = gain.times(upgradeEffect('p', 17))
-	if (hasUpgrade('p', 19)) gain = gain.pow(1.02)
-	if (hasUpgrade('p', 24)) gain = gain.pow(1.01)
-	if (!tuffTrial && hasUpgrade('t', 21)) gain = gain.times(upgradeEffect('t', 21))
-	if (!tuffTrial && hasUpgrade('t', 23)) gain = gain.times(upgradeEffect('t', 23))
-	if (!tuffTrial && hasUpgrade('t', 24)) gain = gain.times(upgradeEffect('t', 24))
-	if (hasMilestone('t', 6)) gain = gain.times(2)
+	if (hasUpgrade('ob', 12)) multiplyGain(2, "Obsidian upgrade")
+	if (hasUpgrade('ob', 14)) multiplyGain(upgradeEffect('ob', 14), "Obsidian upgrade")
+	if (hasUpgrade('w', 11)) multiplyGain(2, "Water upgrade")
+	if (hasUpgrade('w', 12)) multiplyGain(upgradeEffect('w', 12), "Water upgrade")
+	if (hasMilestone('w', 2)) multiplyGain(2, "Water milestone")
+	multiplyGain(buyableEffect('b', 11), "Brick buyable")
+	if (hasMilestone('b', 2)) multiplyGain(2, "Brick milestone")
+	if (hasUpgrade('p', 17)) multiplyGain(upgradeEffect('p', 17), "Upgrade Power")
+	if (hasUpgrade('p', 19)) raiseGain(1.07, "Prestige Ascension")
+	if (hasUpgrade('p', 24)) raiseGain(1.04, "Solar Potential")
+	if (!tuffTrial && hasUpgrade('t', 21)) multiplyGain(upgradeEffect('t', 21), "Tuff upgrade")
+	if (!tuffTrial && hasUpgrade('t', 23)) multiplyGain(upgradeEffect('t', 23), "Tuff upgrade")
+	if (!tuffTrial && hasUpgrade('t', 24)) multiplyGain(upgradeEffect('t', 24), "Tuff upgrade")
+	if (hasMilestone('t', 6)) multiplyGain(2, "Tuff milestone")
 	if (!auraTrial) {
-		if (hasUpgrade('a', 31)) gain = gain.times(2)
-		if (hasUpgrade('a', 32)) gain = gain.times(2)
-		if (hasMilestone('a', 1)) gain = gain.times(2)
-		if (hasUpgrade('a', 33)) gain = gain.times(upgradeEffect('a', 33))
-		if (hasUpgrade('a', 35)) gain = gain.times(upgradeEffect('a', 35))
+		if (hasUpgrade('a', 31)) multiplyGain(2, "Aura upgrade")
+		if (hasUpgrade('a', 32)) multiplyGain(2, "Aura upgrade")
+		if (hasMilestone('a', 1)) multiplyGain(2, "Aura milestone")
+		if (hasUpgrade('a', 33)) multiplyGain(upgradeEffect('a', 33), "Aura upgrade")
+		if (hasUpgrade('a', 35)) multiplyGain(upgradeEffect('a', 35), "Aura upgrade")
 	}
-	if (hasMilestone('f', 3)) gain = gain.times(2)
-	if (hasMilestone('e', 2)) gain = gain.times(2)
-	if (hasMilestone('en', 2)) gain = gain.times(2)
-	if (hasMilestone('en', 6)) gain = gain.times(2)
-	if (hasUpgrade('en', 12)) gain = gain.times(2)
-	if (hasUpgrade('en', 15)) gain = gain.times(upgradeEffect('en', 15))
-	if (hasUpgrade('en', 22)) gain = gain.times(upgradeEffect('en', 22))
-	if (hasUpgrade('en', 26)) gain = gain.times(2)
-	if (hasUpgrade('e', 62)) gain = gain.times(2)
-	if (hasUpgrade('f', 14)) gain = gain.times(upgradeEffect('f', 14))
-	if (challengeCompletions('f', 11) > 0) gain = gain.times(1.5)
-	if (hasAchievement('ach', 24)) gain = gain.times(1.25)
-	if (hasAchievement('ach', 25)) gain = gain.times(1.25)
+	if (hasMilestone('f', 3)) multiplyGain(2, "Fire milestone")
+	if (hasMilestone('e', 2)) multiplyGain(2, "Ember milestone")
+	if (hasMilestone('en', 2)) multiplyGain(2, "Energy milestone")
+	if (hasMilestone('en', 6)) multiplyGain(2, "Energy milestone")
+	if (hasUpgrade('en', 12)) multiplyGain(2, "Energy upgrade")
+	if (hasUpgrade('en', 15)) multiplyGain(upgradeEffect('en', 15), "Energy upgrade")
+	if (hasUpgrade('en', 22)) multiplyGain(upgradeEffect('en', 22), "Energy upgrade")
+	if (hasUpgrade('en', 26)) multiplyGain(2, "Energy upgrade")
+	if (hasUpgrade('e', 62)) multiplyGain(2, "Ember upgrade")
+	if (hasUpgrade('f', 14)) multiplyGain(upgradeEffect('f', 14), "Fire upgrade")
+	if (challengeCompletions('f', 11) > 0) multiplyGain(1.5, "Fire trial completion")
+	if (hasAchievement('ach', 24)) multiplyGain(1.25, "Achievement")
+	if (hasAchievement('ach', 25)) multiplyGain(1.25, "Achievement")
+	tmp.pointGenFormula = formula + " = " + format(gain) + " points/sec"
 	return gain
 }
 

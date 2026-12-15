@@ -216,12 +216,20 @@ function loadVue() {
 
 	Vue.component('upgrades', {
 		props: ['layer', 'data'],
+		computed: {
+			sortedUpgrades() {
+				let upgrades = tmp[this.layer].upgrades
+				return Object.keys(upgrades)
+					.filter(id => !isNaN(id) && upgrades[id].unlocked)
+					.sort((a, b) => new Decimal(upgrades[a].cost).cmp(new Decimal(upgrades[b].cost)) || Number(a) - Number(b))
+			},
+		},
 		template: `
 		<div v-if="tmp[layer].upgrades" class="upgTable">
-			<div v-for="row in (data === undefined ? tmp[layer].upgrades.rows : data)" class="upgRow">
-				<div v-for="col in tmp[layer].upgrades.cols"><div v-if="tmp[layer].upgrades[row*10+col]!== undefined && tmp[layer].upgrades[row*10+col].unlocked" class="upgAlign">
-					<upgrade :layer = "layer" :data = "row*10+col" v-bind:style="tmp[layer].componentStyles.upgrade"></upgrade>
-				</div></div>
+			<div class="upgRow">
+				<div v-for="id in sortedUpgrades" class="upgAlign">
+					<upgrade :layer="layer" :data="id" v-bind:style="tmp[layer].componentStyles.upgrade"></upgrade>
+				</div>
 			</div>
 			<br>
 		</div>

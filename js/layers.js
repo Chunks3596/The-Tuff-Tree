@@ -69,6 +69,13 @@ function makeObsidianBranchLayer(config) {
                     if (hasUpgrade(config.id, id)) mult = mult.times(upgradeEffect(config.id, id))
                 }
             }
+            if (config.externalGainBoostUpgrade
+                && hasUpgrade(config.externalGainBoostUpgrade.layer, config.externalGainBoostUpgrade.id)) {
+                mult = mult.times(upgradeEffect(
+                    config.externalGainBoostUpgrade.layer,
+                    config.externalGainBoostUpgrade.id
+                ))
+            }
             return mult.times(getObsidianBranchGainMult())
         },
         milestones: {
@@ -91,7 +98,7 @@ function makeObsidianBranchLayer(config) {
                 title: config.parentUpgrade,
                 description: config.parentGainDescription,
                 cost: new Decimal(10),
-                effectDisplay: fixedUpgradeDisplay(config.parentGainDescription.replace("Double ", "2x ")),
+                effectDisplay: fixedUpgradeDisplay(config.parentGainDisplay || config.parentGainDescription.replace("Double ", "2x ")),
             },
             13: {
                 title: "Fractured Core",
@@ -139,8 +146,8 @@ addLayer("p", {
         if (hasMilestone("t", 0)) mult = mult.times(2)
         if (hasUpgrade("t", 27)) mult = mult.times(2)
         if (hasUpgrade("a", 37)) mult = mult.times(2)
-        if (hasUpgrade("p", 18)) mult = mult.times(1.25)
-        if (hasUpgrade("p", 15)) mult = mult.times(player.points.add(1).pow(0.03))
+        if (hasUpgrade("p", 18)) mult = mult.times(1.30)
+        if (hasUpgrade("p", 15)) mult = mult.times(player.points.add(1).pow(0.12))
         if (hasUpgrade("p", 20)) mult = mult.times(player.p.points.add(1).pow(0.05))
         if (hasUpgrade("p", 23)) mult = mult.times(new Decimal(1.01).pow(player.p.upgrades.length))
         if (hasUpgrade("p", 26)) mult = mult.times(player.p.total.add(1).pow(0.02))
@@ -150,6 +157,9 @@ addLayer("p", {
     },  
     gainExp() { // Calculate the exponent on main currency from bonuses
         return new Decimal(1)
+    },
+    passiveGeneration() {
+        return hasUpgrade("p", 28) ? 0.1 : 0
     },
     autoUpgrade() {
         return hasUpgrade("t", 26) && player.automationToggles.prestigeUpgrades
@@ -167,16 +177,16 @@ addLayer("p", {
     upgrades: {
         11: {
             title: "Begin",
-            description: "Generate an additional 2 points per second.",
+            description: "Generate an additional 3 points per second.",
             cost: new Decimal(1),
-            effectDisplay: fixedUpgradeDisplay("+2 points per second"),
+            effectDisplay: fixedUpgradeDisplay("+3 points per second"),
         },
         12: {
             title: "Prestige Boost",
             description: "Prestige points boost point gain.",
-            cost: new Decimal(3),
+            cost: new Decimal(2),
             effect() {
-                return player[this.layer].points.add(1).pow(hasUpgrade(this.layer, 14) ? 0.2 : 0.15)
+                return player[this.layer].points.add(1).pow(hasUpgrade(this.layer, 14) ? 0.24 : 0.18)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -193,29 +203,34 @@ addLayer("p", {
                 return format(upgradeEffect(this.layer, this.id)) + "x Prestige point gain"
             },
         },
+        28: {
+            title: "Passive Prestige",
+            description: "Gain 10% of your current Prestige reset gain per second.",
+            cost: new Decimal(100000),
+        },
         13: {
             title: "Self-Synergy",
             description: "Points very slightly boost their own gain.",
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
             },
-            cost: new Decimal(10),
+            cost: new Decimal(8),
             effect() {
-                return player.points.add(1).pow(0.1)
+                return player.points.add(1).pow(0.18)
             },
         },
         14: {
             title: "Prestigious Intensity",
-            description: "Increase Prestige Boost's exponent from 0.12 to 0.15.",
-            cost: new Decimal(20),
-            effectDisplay: fixedUpgradeDisplay("Prestige Boost exponent: 0.15"),
+            description: "Increase Prestige Boost's exponent from 0.18 to 0.24.",
+            cost: new Decimal(15),
+            effectDisplay: fixedUpgradeDisplay("Prestige Boost exponent: 0.24"),
         },
         15: {
             title: "More Prestige",
             description: "Points boost Prestige point gain.",
-            cost: new Decimal(50),
+            cost: new Decimal(40),
             effect() {
-                return player.points.add(1).pow(0.03)
+                return player.points.add(1).pow(0.12)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -223,19 +238,19 @@ addLayer("p", {
         },
         16: {
             title: "Massive Points",
-            description: "Multiply point gain by 10x.",
-            cost: new Decimal(100),
+            description: "Multiply point gain by 12x.",
+            cost: new Decimal(80),
             effect() {
-                return new Decimal(10)
+                return new Decimal(12)
             },
-            effectDisplay: fixedUpgradeDisplay("10x point gain"),
+            effectDisplay: fixedUpgradeDisplay("12x point gain"),
         },
         17: {
             title: "Upgrade Power",
             description: "Each purchased Prestige upgrade slightly boosts point gain.",
-            cost: new Decimal(200),
+            cost: new Decimal(160),
             effect() {
-                return new Decimal(1.02).pow(player.p.upgrades.length)
+                return new Decimal(1.25).pow(player.p.upgrades.length)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -243,22 +258,22 @@ addLayer("p", {
         },
         18: {
             title: "Prestige Mastery",
-            description: "Increase Prestige point gain by 25%.",
-            cost: new Decimal(1000),
-            effectDisplay: fixedUpgradeDisplay("1.25x Prestige point gain"),
+            description: "Increase Prestige point gain by 30%.",
+            cost: new Decimal(800),
+            effectDisplay: fixedUpgradeDisplay("1.30x Prestige point gain"),
         },
         19: {
             title: "Prestige Ascension",
-            description: "Raise point gain to the power of 1.02.",
+            description: "Raise point gain to the power of 1.07.",
             cost: new Decimal(2000),
-            effectDisplay: fixedUpgradeDisplay("Point gain ^1.02"),
+            effectDisplay: fixedUpgradeDisplay("Point gain ^1.07"),
         },
         20: {
             title: "Reverse Prestige",
             description: "Prestige points boost Prestige point gain.",
             cost: new Decimal(5000),
             effect() {
-                return player.p.points.add(1).pow(0.05)
+                return player.p.points.add(1).pow(0.1   )
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -269,7 +284,7 @@ addLayer("p", {
             description: "Total Prestige points slightly boost point gain.",
             cost: new Decimal(12500),
             effect() {
-                return player.p.total.add(1).pow(0.02)
+                return player.p.total.add(1).pow(0.1)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -286,7 +301,7 @@ addLayer("p", {
             description: "Purchased Prestige upgrades slightly boost Prestige point gain.",
             cost: new Decimal(75000),
             effect() {
-                return new Decimal(1.01).pow(player.p.upgrades.length)
+                return new Decimal(1.1).pow(player.p.upgrades.length)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -294,9 +309,9 @@ addLayer("p", {
         },
         24: {
             title: "Solar Potential",
-            description: "Raise point gain to the power of 1.01.",
+            description: "Raise point gain to the power of 1.04.",
             cost: new Decimal(150000),
-            effectDisplay: fixedUpgradeDisplay("Point gain ^1.01"),
+            effectDisplay: fixedUpgradeDisplay("Point gain ^1.04"),
         },
         25: {
             title: "Prestige Resonance",
@@ -321,7 +336,7 @@ addLayer("p", {
             },
         },
     },
-    tabFormat: ["main-display", "prestige-button", "resource-display", ["ordered-upgrades", [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]]],
+    tabFormat: ["main-display", "prestige-button", "resource-display", "upgrades"],
     layerShown(){return true}
 })
 
@@ -365,6 +380,15 @@ addLayer("t", {
     },
     autoUpgrade() {
         return hasUpgrade("en", 39) && player.automationToggles.tuffUpgrades
+    },
+    doReset(resettingLayer) {
+        if (tmp[resettingLayer].row > tmp.t.row) {
+            let permanentUpgrades = hasUpgrade("t", 32)
+                ? player.t.upgrades.filter(id => [26, 29, 31, 32].includes(Number(id)))
+                : []
+            layerDataReset("t")
+            player.t.upgrades = permanentUpgrades
+        }
     },
     onPrestige() {
         player.tuffResets++
@@ -518,9 +542,15 @@ addLayer("t", {
         },
         31: {
             title: "Tuff Foundations",
-            description: "Tuff resets no longer reset any lower layers.",
+            description: "Tuff resets no longer reset any lower layers, and Prestige resets no longer reset points.",
             cost: new Decimal(10000000),
-            effectDisplay: fixedUpgradeDisplay("Preserves all lower layers on Tuff resets"),
+            effectDisplay: fixedUpgradeDisplay("Preserves lower layers on Tuff resets and points on Prestige resets"),
+        },
+        32: {
+            title: "Tuff Legacy",
+            description: "Permanently keeps Tuff Foundations, Prestige Automation, Prestige Autoreset, and this upgrade through higher-row resets.",
+            cost: new Decimal("1e57"),
+            effectDisplay: fixedUpgradeDisplay("Permanently preserves Tuff Foundations, Prestige Automation, and Prestige Autoreset"),
         },
     },
     tabFormat: {
@@ -921,7 +951,7 @@ addLayer("w", {
                 "main-display",
                 "prestige-button",
                 "resource-display",
-                ["ordered-upgrades", [11, 12, 14, 13, 15, 16, 25, 17, 26, 18, 27, 19, 20, 21, 22, 23, 24, 28]],
+                "upgrades",
             ],
         },
         milestones: {
@@ -1167,6 +1197,7 @@ function getFireClickGain() {
     if (hasUpgrade("e", 63)) gain = gain.times(upgradeEffect("e", 63))
     if (hasUpgrade("e", 66)) gain = gain.times(upgradeEffect("e", 66))
     if (hasUpgrade("e", 69)) gain = gain.times(2)
+    if (hasUpgrade("co", 19)) gain = gain.times(upgradeEffect("co", 19))
     if (hasUpgrade("ci", 12)) gain = gain.times(2)
     if (hasUpgrade("f", 16)) gain = gain.times(player.ci.points.add(1).pow(0.02))
     if (hasUpgrade("en", 16)) gain = gain.times(upgradeEffect("en", 16))
@@ -1177,24 +1208,24 @@ function getFireClickGain() {
 
 function getEnergyGen() {
     let gain = new Decimal(1)
-    if (hasUpgrade("en", 11)) gain = gain.times(2)
-    if (hasUpgrade("en", 21)) gain = gain.times(2)
-    if (hasUpgrade("en", 20)) gain = gain.times(2)
-    if (hasUpgrade("en", 28)) gain = gain.times(2)
-    if (hasUpgrade("en", 30)) gain = gain.times(2)
-    if (hasUpgrade("en", 31)) gain = gain.times(2)
-    if (hasUpgrade("en", 32)) gain = gain.times(2)
-    if (hasUpgrade("en", 33)) gain = gain.times(2)
-    if (hasUpgrade("en", 34)) gain = gain.times(2)
-    if (hasUpgrade("en", 35)) gain = gain.times(2)
-    if (hasUpgrade("en", 36)) gain = gain.times(2)
-    if (hasUpgrade("sp", 12)) gain = gain.times(2)
-    if (hasUpgrade("en", 37)) gain = gain.times(player.sp.points.add(1).pow(0.03))
+    if (hasUpgrade("en", 11)) gain = gain.times(2.1)
+    if (hasUpgrade("en", 21)) gain = gain.times(2.1)
+    if (hasUpgrade("en", 20)) gain = gain.times(2.1)
+    if (hasUpgrade("en", 28)) gain = gain.times(2.1)
+    if (hasUpgrade("en", 30)) gain = gain.times(2.1)
+    if (hasUpgrade("en", 31)) gain = gain.times(2.1)
+    if (hasUpgrade("en", 32)) gain = gain.times(2.1)
+    if (hasUpgrade("en", 33)) gain = gain.times(2.1)
+    if (hasUpgrade("en", 34)) gain = gain.times(2.1)
+    if (hasUpgrade("en", 35)) gain = gain.times(2.1)
+    if (hasUpgrade("en", 36)) gain = gain.times(2.1)
+    if (hasUpgrade("sp", 12)) gain = gain.times(2.1)
+    if (hasUpgrade("en", 37)) gain = gain.times(player.sp.points.add(1).pow(0.033))
     if (hasMilestone("en", 0)) gain = gain.times(2)
     if (hasMilestone("en", 3)) gain = gain.times(2)
     if (hasMilestone("en", 5)) gain = gain.times(2)
     if (hasMilestone("e", 3)) gain = gain.times(2)
-    if (hasUpgrade("e", 65)) gain = gain.times(2)
+    if (hasUpgrade("e", 65)) gain = gain.times(2.1)
     if (hasUpgrade("e", 70)) gain = gain.times(upgradeEffect("e", 70))
     if (hasUpgrade("en", 18)) gain = gain.times(upgradeEffect("en", 18))
     if (hasUpgrade("en", 24)) gain = gain.times(upgradeEffect("en", 24))
@@ -1205,7 +1236,7 @@ function getEnergyGen() {
 
 function getFireClickCooldown() {
     let cooldown = buyableEffect("f", 13).toNumber()
-    if (hasMilestone("f", 2)) cooldown = Math.max(100, cooldown * 0.8)
+    if (hasMilestone("f", 2)) cooldown = Math.max(10, cooldown * 0.8)
     return cooldown
 }
 
@@ -1235,7 +1266,7 @@ addLayer("f", {
                 "main-display",
                 "clickables",
                 "buyables",
-                ["ordered-upgrades", [12, 13, 14, 16]],
+                "upgrades",
             ],
         },
         milestones: {
@@ -1414,12 +1445,12 @@ addLayer("f", {
                 return player[this.layer].points.gte(this.cost())
             },
             effect(x) {
-                return new Decimal(Math.max(100, 1000 * Math.pow(0.9, x.toNumber())))
+                return new Decimal(Math.max(10, 1000 * Math.pow(0.9, x.toNumber())))
             },
-            purchaseLimit: new Decimal(22),
+            purchaseLimit: new Decimal(44),
             display() {
                 return "Level: " + formatWhole(getBuyableAmount(this.layer, this.id))
-                    + "<br>Effect per level: 10% shorter cooldown, to a 0.1s minimum"
+                    + "<br>Effect per level: 10% shorter cooldown, to a 0.01s minimum"
                     + "<br>Current effect: " + format(new Decimal(getFireClickCooldown()).div(1000)) + "s Gather Fire cooldown"
                     + "<br>Cost: " + formatWhole(this.cost()) + " Fire points"
             },
@@ -1545,6 +1576,7 @@ addLayer("e", {
         if (hasUpgrade("e", 67)) mult = mult.times(2)
         if (hasUpgrade("e", 68)) mult = mult.times(upgradeEffect("e", 68))
         if (hasUpgrade("en", 25)) mult = mult.times(2)
+        if (hasUpgrade("co", 20)) mult = mult.times(upgradeEffect("co", 20))
         if (hasAchievement("ach", 26)) mult = mult.times(1.5)
         if (hasUpgrade("ge", 12)) mult = mult.times(2)
         if (hasUpgrade("e", 71)) mult = mult.times(player.ge.points.add(1).pow(0.02))
@@ -1598,9 +1630,9 @@ addLayer("e", {
         },
         65: {
             title: "Thermal Generator",
-            description: "Double Energy generation.",
+            description: "Increase Energy generation to 2.1x.",
             cost: new Decimal(50),
-            effectDisplay: fixedUpgradeDisplay("2x Energy generation"),
+            effectDisplay: fixedUpgradeDisplay("2.1x Energy generation"),
         },
         66: {
             title: "Molten Conduit",
@@ -1641,7 +1673,7 @@ addLayer("e", {
             description: "Magma points boost Energy generation.",
             cost: new Decimal(25000),
             effect() {
-                return player.e.points.add(1).pow(0.1)
+                return player.e.points.add(1).pow(0.11)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -1690,7 +1722,7 @@ addLayer("en", {
             content: [
                 "main-display",
                 ["display-text", "Energy is generated passively and improved by upgrades and Magma milestones."],
-                ["ordered-upgrades", [11, 12, 13, 14, 32, 30, 33, 15, 31, 34, 16, 35, 17, 27, 36, 18, 19, 20, 21, 22, 23, 24, 25, 26, 37, 28, 29, 39, 40]],
+                "upgrades",
             ],
         },
         milestones: {
@@ -1751,9 +1783,9 @@ addLayer("en", {
     upgrades: {
         11: {
             title: "Power Grid",
-            description: "Double Energy generation.",
+            description: "Increase Energy generation to 2.1x.",
             cost: new Decimal(5),
-            effectDisplay: fixedUpgradeDisplay("2x Energy generation"),
+            effectDisplay: fixedUpgradeDisplay("2.1x Energy generation"),
         },
         12: {
             title: "Volt Surge",
@@ -1811,7 +1843,7 @@ addLayer("en", {
             description: "Magma points boost Energy generation.",
             cost: new Decimal(10000),
             effect() {
-                return player.e.points.add(1).pow(0.1)
+                return player.e.points.add(1).pow(0.11)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -1830,15 +1862,15 @@ addLayer("en", {
         },
         20: {
             title: "Auxiliary Generator",
-            description: "Double Energy generation.",
+            description: "Increase Energy generation to 2.1x.",
             cost: new Decimal(35000),
-            effectDisplay: fixedUpgradeDisplay("2x Energy generation"),
+            effectDisplay: fixedUpgradeDisplay("2.1x Energy generation"),
         },
         21: {
             title: "Relay Network",
-            description: "Double Energy generation.",
+            description: "Increase Energy generation to 2.1x.",
             cost: new Decimal(50000),
-            effectDisplay: fixedUpgradeDisplay("2x Energy generation"),
+            effectDisplay: fixedUpgradeDisplay("2.1x Energy generation"),
         },
         22: {
             title: "Ion Storm",
@@ -1862,7 +1894,7 @@ addLayer("en", {
             description: "Tuff points boost Energy generation.",
             cost: new Decimal(400000),
             effect() {
-                return player.t.points.add(1).pow(0.05)
+                return player.t.points.add(1).pow(0.04)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -1885,7 +1917,7 @@ addLayer("en", {
             description: "Energy points boost Energy generation.",
             cost: new Decimal(7500),
             effect() {
-                return player.en.points.add(1).pow(0.2)
+                return player.en.points.add(1).pow(0.22)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -1893,16 +1925,16 @@ addLayer("en", {
         },
         28: {
             title: "Twin Turbine",
-            description: "Double Energy generation.",
+            description: "Increase Energy generation to 2.1x.",
             cost: new Decimal(6000000),
-            effectDisplay: fixedUpgradeDisplay("2x Energy generation"),
+            effectDisplay: fixedUpgradeDisplay("2.1x Energy generation"),
         },
         29: {
             title: "Tuff-Fed Dynamo",
             description: "Tuff points boost Energy generation.",
             cost: new Decimal(12000000),
             effect() {
-                return player.t.points.add(1).pow(0.05)
+                return player.t.points.add(1).pow(0.055)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x"
@@ -1910,52 +1942,52 @@ addLayer("en", {
         },
         30: {
             title: "Power Amplifier",
-            description: "Double Energy generation.",
+            description: "Increase Energy generation to 2.1x.",
             cost: new Decimal(500),
-            effectDisplay: fixedUpgradeDisplay("2x Energy generation"),
+            effectDisplay: fixedUpgradeDisplay("2.1x Energy generation"),
         },
         31: {
             title: "Energy Surge",
-            description: "Double Energy gain.",
+            description: "Increase Energy generation to 2.1x.",
             cost: new Decimal(1500),
-            effectDisplay: fixedUpgradeDisplay("2x Energy generation"),
+            effectDisplay: fixedUpgradeDisplay("2.1x Energy generation"),
         },
         32: {
             title: "Copper Coil",
-            description: "Double Energy generation.",
+            description: "Increase Energy generation to 2.1x.",
             cost: new Decimal(350),
-            effectDisplay: fixedUpgradeDisplay("2x Energy generation"),
+            effectDisplay: fixedUpgradeDisplay("2.1x Energy generation"),
         },
         33: {
             title: "Resonant Cell",
-            description: "Double Energy gain.",
+            description: "Increase Energy generation to 2.1x.",
             cost: new Decimal(750),
-            effectDisplay: fixedUpgradeDisplay("2x Energy generation"),
+            effectDisplay: fixedUpgradeDisplay("2.1x Energy generation"),
         },
         34: {
             title: "Charged Conduit",
-            description: "Double Energy generation.",
+            description: "Increase Energy generation to 2.1x.",
             cost: new Decimal(2000),
-            effectDisplay: fixedUpgradeDisplay("2x Energy generation"),
+            effectDisplay: fixedUpgradeDisplay("2.1x Energy generation"),
         },
         35: {
             title: "Spark Cascade",
-            description: "Double Energy gain.",
+            description: "Increase Energy generation to 2.1x.",
             cost: new Decimal(4000),
-            effectDisplay: fixedUpgradeDisplay("2x Energy generation"),
+            effectDisplay: fixedUpgradeDisplay("2.1x Energy generation"),
         },
         36: {
             title: "Arc Reactor",
-            description: "Double Energy generation.",
+            description: "Increase Energy generation to 2.1x.",
             cost: new Decimal(9000),
-            effectDisplay: fixedUpgradeDisplay("2x Energy generation"),
+            effectDisplay: fixedUpgradeDisplay("2.1x Energy generation"),
         },
         37: {
             title: "Spark Amplifier",
             description: "Sparks slightly boost Energy generation.",
             cost: new Decimal(2000000),
             effect() {
-                return player.sp.points.add(1).pow(0.03)
+                return player.sp.points.add(1).pow(0.033)
             },
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x Energy generation"
@@ -2083,6 +2115,33 @@ addLayer("co", makeObsidianBranchLayer({
             effectDisplay() {
                 return format(upgradeEffect(this.layer, this.id)) + "x Coal gain"
             },
+        },
+        19: {
+            title: "Fire Kiln",
+            description: "Multiply Fire point gain by 1.5x.",
+            cost: new Decimal(10000),
+            effect() {
+                return new Decimal(1.5)
+            },
+            effectDisplay: fixedUpgradeDisplay("1.5x Fire point gain"),
+        },
+        20: {
+            title: "Magma Furnace",
+            description: "Multiply Magma gain by 1.5x.",
+            cost: new Decimal(25000),
+            effect() {
+                return new Decimal(1.5)
+            },
+            effectDisplay: fixedUpgradeDisplay("1.5x Magma gain"),
+        },
+        21: {
+            title: "Basalt Veins",
+            description: "Multiply Basalt gain by 1.5x.",
+            cost: new Decimal(50000),
+            effect() {
+                return new Decimal(1.5)
+            },
+            effectDisplay: fixedUpgradeDisplay("1.5x Basalt gain"),
         },
     },
 }))
@@ -2272,7 +2331,8 @@ addLayer("sp", makeObsidianBranchLayer({
     requires: "1e9",
     pointUpgrade: "Ion Shard",
     parentUpgrade: "Power Cell",
-    parentGainDescription: "Double Energy generation.",
+    parentGainDescription: "Increase Energy generation to 2.1x.",
+    parentGainDisplay: "2.1x Energy generation",
     branches: [["qu", "#b8c2d8", 4]],
     childGainUpgrade: "qu",
     extraUpgrades: {
@@ -2389,6 +2449,7 @@ addLayer("ba", makeObsidianBranchLayer({
     pointUpgrade: "Basalt Focus",
     parentUpgrade: "Basalt Kiln",
     parentGainDescription: "Double Cinder gain.",
+    externalGainBoostUpgrade: { layer: "co", id: 21 },
 }))
 
 addLayer("qu", makeObsidianBranchLayer({

@@ -229,7 +229,7 @@ function addLayer(layerName, layerData, tabLayers = null){ // Call this to add l
                         return style
                     } 
                 },
-                unlocked() {return tmp[this.embedLayer].layerShown},
+                unlocked() {return player[this.embedLayer].unlocked || tmp[this.embedLayer].layerShown},
             }       
         }
         layers[layerName].tabFormat = format

@@ -239,7 +239,7 @@ function subtabResetNotify(layer, family, id) {
 }
 
 function nodeShown(layer) {
-	return layerShown(layer)
+	return player[layer].unlocked || layerShown(layer)
 }
 
 function layerunlocked(layer) {
@@ -307,11 +307,18 @@ function addTime(diff, layer) {
 
 shiftDown = false
 ctrlDown = false
+leftShiftDown = false
+
+function setLeftShiftDown(isDown) {
+	leftShiftDown = isDown
+	if (tmp && tmp.leftShiftDown !== undefined) tmp.leftShiftDown = isDown
+}
 
 document.onkeydown = function (e) {
 	if (player === undefined) return;
 	shiftDown = e.shiftKey
 	ctrlDown = e.ctrlKey
+	if (e.code === "ShiftLeft") setLeftShiftDown(true)
 	if (tmp.gameEnded && !player.keepGoing) return;
 	let key = e.key
 	if (ctrlDown) key = "ctrl+" + key
@@ -327,7 +334,12 @@ document.onkeydown = function (e) {
 document.onkeyup = function (e) {
 	shiftDown = e.shiftKey
 	ctrlDown = e.ctrlKey
+	if (e.code === "ShiftLeft") setLeftShiftDown(false)
 }
+
+window.addEventListener("blur", function() {
+	setLeftShiftDown(false)
+})
 
 var onFocused = false
 function focused(x) {
